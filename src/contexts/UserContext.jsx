@@ -11,6 +11,26 @@ const UserContext = createContext(null);
 // e finisce per riscrivere sopra le impostazioni che aveva già.
 const NESSUNA_RIGA = 'PGRST116';
 
+/**
+ * L'istante (in millisecondi) in cui il server ha rilasciato il token di
+ * accesso: e' l'ora del server, che dal proprio computer non si cambia.
+ * "iat" e' in secondi interi, arrotondati per difetto: +1 secondo perche'
+ * un account appena creato (scadenza = ora dell'iscrizione) risulti scaduto
+ * anche se il token e' nato nello stesso secondo. Token assente o illeggibile:
+ * 0, e vale solo l'orologio del computer come prima.
+ */
+export function istanteDelToken(token) {
+  try {
+    const parte = String(token || '').split('.')[1];
+    if (!parte) return 0;
+    const base64 = parte.replace(/-/g, '+').replace(/_/g, '/');
+    const { iat } = JSON.parse(atob(base64 + '='.repeat((4 - (base64.length % 4)) % 4)));
+    return Number.isFinite(iat) ? (iat + 1) * 1000 : 0;
+  } catch {
+    return 0;
+  }
+}
+
 export function UserProvider({ children, session }) {
   const [userSettings, setUserSettings] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
@@ -85,7 +105,13 @@ export function UserProvider({ children, session }) {
   // trial_ends_at, nonostante il nome, è la data di scadenza dell'accesso per
   // QUALSIASI piano (trial gratuito o abbonamento pagato) - viene aggiornata
   // anche ai rinnovi Stripe, non solo all'attivazione del trial
-  const isSubscriptionActive = userProfile?.trial_ends_at ? new Date(userProfile.trial_ends_at) > new Date() : false;
+  // "Adesso" non puo' essere prima dell'ora in cui il server ha rilasciato il
+  // token di accesso: con il solo orologio del computer, un PC con l'ora
+  // indietro vedeva l'accesso ancora attivo dopo la scadenza (4/12/2026, un
+  // iscritto non abbonato e' entrato nell'archivio). Il token si rinnova
+  // almeno ogni ora, quindi l'orologio sbagliato non regala piu' di quello.
+  const adesso = Math.max(Date.now(), istanteDelToken(session?.access_token));
+  const isSubscriptionActive = userProfile?.trial_ends_at ? new Date(userProfile.trial_ends_at).getTime() > adesso : false;
 
   const needsPayment = userProfile?.role !== 'admin' && !isSubscriptionActive;
 
