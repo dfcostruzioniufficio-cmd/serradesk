@@ -55,7 +55,7 @@ export default function GuidaPage() {
     <main className="min-h-screen bg-[#070b14] font-sans">
       <SEOManager 
         title="Hub Risorse e Guide per Serramentisti" 
-        description="Le migliori risorse, guide e tutorial per i professionisti del serramento. Scopri come ottimizzare i tuoi preventivi e le distinte di taglio."
+        description="Le migliori risorse, guide e tutorial per i professionisti del serramento. Scopri come fare preventivi più veloci e più chiari."
         path="/guida" 
       />
 
@@ -95,7 +95,7 @@ export default function GuidaPage() {
             </span>
           </h1>
           <p className="text-xl text-slate-400 max-w-2xl mx-auto font-light">
-            Guide pratiche, tutorial e strategie per ottimizzare il tuo lavoro, dai preventivi alle distinte di taglio in officina.
+            Guide pratiche, tutorial e strategie per ottimizzare il tuo lavoro, dal rilievo al preventivo, fino al lavoro in officina.
           </p>
         </div>
       </div>

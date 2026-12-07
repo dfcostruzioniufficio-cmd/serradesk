@@ -207,7 +207,7 @@ export default function SettingsPage() {
                   <ImageIcon size={20} className="text-blue-600"/> Logo Aziendale
                 </h3>
                 <p className="text-sm text-gray-500 mt-1">
-                  Questo logo verrà stampato in alto a sinistra nei preventivi e nelle distinte PDF. (Max 200 KB)
+                  Questo logo verrà stampato in alto a sinistra nei preventivi PDF. (Max 200 KB)
                 </p>
               </div>
               

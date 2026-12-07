@@ -44,4 +44,4 @@ Utilizzando software dedicati, un'unica commessa genera:
 
 Organizzare le commesse in questo modo ti permette di scalare. Se vuoi passare da 5 a 20 infissi prodotti al giorno, non ti serve solo un macchinario più veloce, ma un **flusso di informazioni senza attriti**. 
 
-L'approccio moderno è cloud: da **SerraDesk** puoi gestire ogni commessa dal rilievo misure fino alla chiusura, assegnando stati chiari e generando i documenti corretti per ogni attore del processo. Inizia oggi a strutturare la tua azienda per il futuro.
+L'approccio moderno è cloud: da **SerraDesk** prepari il preventivo dal rilievo misure, lo mandi al cliente con disegni e totale, e segui ogni commessa con uno stato chiaro fino alla conferma. Inizia oggi a strutturare la tua azienda per il futuro.

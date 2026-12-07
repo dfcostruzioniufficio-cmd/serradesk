@@ -40,10 +40,10 @@ Per il vetro bisogna sottrarre all'anta l'ingombro del profilo anta in vista e l
 
 Fare questi calcoli a mano, o con un foglio Excel non ben ottimizzato, è snervante ed espone l'azienda a rischi enormi (l'errore umano alle 18:30 di sera, dopo una giornata in cantiere, è dietro l'angolo).
 
-Un **software di calcolo come SerraDesk** ti permette di creare "l'anagrafica" della tua serie di profili *una volta sola*. Tu inserisci nel sistema:
+Per questo conviene fissare i dati della propria serie di profili *una volta sola*, in una tabella che tutti in officina usano allo stesso modo:
 - Spessore telaio
 - Spessore anta
 - Sormonto
 - Aria vetro
 
-Da quel momento in poi, ogni volta che scrivi "Base 1200 x Altezza 1400", il software farà tutta l'algebra in frazioni di secondo, restituendoti una distinta di taglio infallibile e le misure esatte dei vetri da ordinare. La tranquillità mentale che ne deriva vale oro.
+Le quote giuste sono quelle della scheda di taglio del sistemista: si parte da lì, e si ricontrolla sempre il primo serramento di ogni serie prima di tagliare il resto.

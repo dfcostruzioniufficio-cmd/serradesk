@@ -16,34 +16,21 @@ import { StileEffetti, Tilt, Spazio, LuciDiScena, Finestra3D } from '../componen
  * pagine che esistono gia' (/preventivi, /login, /guida, /termini, /privacy).
  */
 
-// Gli stessi piani e le stesse voci della pagina iniziale attuale.
+// Un solo piano: il Pro esisteva solo per la distinta di taglio, tolta a
+// dicembre 2026. Stessi prezzi di prima (link Stripe dello Starter).
 const PLANS = [
   {
-    name: 'Starter',
+    name: 'SerraDesk',
     monthlyPrice: 35,
     annualPrice: 350,
-    description: 'Per chi inizia e vuole preventivi professionali.',
+    description: 'Tutto il programma, un solo piano.',
     badge: null,
     features: [
       { text: 'Preventivi commerciali PDF', included: true },
       { text: 'Logo aziendale sui documenti', included: true },
       { text: 'Archivio materiali', included: true },
       { text: 'Preventivi illimitati', included: true },
-      { text: 'Distinta di Taglio CAM', included: false },
-    ],
-  },
-  {
-    name: 'Pro',
-    monthlyPrice: 59,
-    annualPrice: 590,
-    description: "Per chi lavora anche l'officina. Include il motore CAM.",
-    badge: 'Più scelto',
-    features: [
-      { text: 'Preventivi commerciali PDF', included: true },
-      { text: 'Logo aziendale sui documenti', included: true },
-      { text: 'Archivio materiali', included: true },
-      { text: 'Preventivi illimitati', included: true },
-      { text: 'Distinta di Taglio CAM', included: true },
+      { text: 'Abaco e scheda della trasmittanza in PDF', included: true },
     ],
   },
 ];
@@ -778,7 +765,7 @@ export default function LandingNuova({ anteprima = false }) {
 
   return (
     <main className="min-h-screen font-sans antialiased" style={{ background: C.notte, color: C.testo }}>
-      <SEOManager title="Software Preventivi e Distinte per Serramentisti" path="/" />
+      <SEOManager title="Software Preventivi per Serramentisti" path="/" />
       <Helmet>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" />
@@ -932,11 +919,11 @@ export default function LandingNuova({ anteprima = false }) {
               ))}
             </div>
           </div>
-          <div className="grid md:grid-cols-2 gap-5 max-w-3xl mx-auto mt-10">
+          <div className="grid gap-5 max-w-md mx-auto mt-10">
             {PLANS.map((plan, i) => (
               <Compare key={plan.name} ritardo={i * 100}>
-                <Tilt max={5} className={`h-full ${i === 1 ? 'sd-aura' : ''}`}>
-                <div className="relative h-full rounded-2xl p-8 flex flex-col" style={{ background: i === 1 ? '#FBFAFF' : L.sfondo, border: `1px solid ${i === 1 ? C.viola : L.bordo}` }}>
+                <Tilt max={5} className={`h-full ${i === PLANS.length - 1 ? 'sd-aura' : ''}`}>
+                <div className="relative h-full rounded-2xl p-8 flex flex-col" style={{ background: i === PLANS.length - 1 ? '#FBFAFF' : L.sfondo, border: `1px solid ${i === PLANS.length - 1 ? C.viola : L.bordo}` }}>
                   {plan.badge && (
                     <div className="absolute -top-3 left-8 text-white text-xs font-semibold px-3 py-1 rounded-full" style={{ background: GRAD }}>{plan.badge}</div>
                   )}
@@ -954,7 +941,7 @@ export default function LandingNuova({ anteprima = false }) {
                       </li>
                     ))}
                   </ul>
-                  <Link to="/login?mode=signup" className="w-full text-center font-semibold py-3.5 rounded-xl text-white" style={i === 1 ? { background: GRAD } : { background: L.testo }}>
+                  <Link to="/login?mode=signup" className="w-full text-center font-semibold py-3.5 rounded-xl text-white" style={i === PLANS.length - 1 ? { background: GRAD } : { background: L.testo }}>
                     Inizia subito
                   </Link>
                 </div>

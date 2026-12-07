@@ -24,7 +24,6 @@ const UpdatePasswordPage = lazy(caricaPagina(() => import('./pages/UpdatePasswor
 const PaywallPage = lazy(caricaPagina(() => import('./pages/PaywallPage')));
 const GuidaPage = lazy(caricaPagina(() => import('./pages/GuidaPage')));
 const ArticlePage = lazy(caricaPagina(() => import('./pages/ArticlePage')));
-const DistintaPage = lazy(caricaPagina(() => import('./pages/DistintaPage')));
 const TerminiPage = lazy(caricaPagina(() => import('./pages/TerminiPage')));
 const PrivacyPage = lazy(caricaPagina(() => import('./pages/PrivacyPage')));
 const OnboardingPage = lazy(caricaPagina(() => import('./pages/OnboardingPage')));
@@ -131,7 +130,8 @@ function App() {
           <Route path="/archivio"   element={session ? <ProtectedRoute><AppShell><ArchivioPage /></AppShell></ProtectedRoute>   : <Navigate to="/login" />} />
           <Route path="/rubrica"    element={session ? <ProtectedRoute><AppShell><RubricaPage /></AppShell></ProtectedRoute>    : <Navigate to="/login" />} />
           <Route path="/ordini"     element={session ? <ProtectedRoute><AppShell><OrdiniPage /></AppShell></ProtectedRoute>     : <Navigate to="/login" />} />
-          <Route path="/distinta"   element={session ? <ProtectedRoute><AppShell><DistintaPage /></AppShell></ProtectedRoute>   : <Navigate to="/login" />} />
+          {/* La distinta di taglio e' stata tolta (dicembre 2026): i vecchi link portano al preventivo. */}
+          <Route path="/distinta" element={<Navigate to="/preventivi" replace />} />
           <Route path="/scheda-rilievo" element={<Navigate to="/preventivi" replace />} />
           <Route path="/settings"   element={session ? <ProtectedRoute><AppShell><SettingsPage /></AppShell></ProtectedRoute>   : <Navigate to="/login" />} />
           <Route path="/guida"      element={<GuidaPage />} />

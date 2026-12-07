@@ -74,9 +74,6 @@ Di norma si sottraggono 10 mm (5 mm per lato).
 
 Fare tutti questi calcoli (Giochi, Sormonti, Nodi Centrali, Fermavetri e Vetri) a mano o su Excel per un cantiere di 30 infissi misti richiede intere serate di lavoro extra. Ore di sonno rubate in cui la stanchezza porta fisiologicamente all'errore umano.
 
-La soluzione definitiva non è affinare il proprio Excel, ma abbandonarlo in favore di un **motore di calcolo CAM (Computer-Aided Manufacturing) integrato**.
+Il modo più sicuro per non sbagliare è partire sempre dalla scheda di taglio del sistemista, che dà ogni pezzo come "misura meno una quota", e usare per tutta l'officina la stessa tabella, senza correzioni a memoria.
 
-Con un software dedicato, tu non inserisci formule. Inserisci solo la larghezza e l'altezza architettonica del vano e selezioni la tipologia "Due ante battente". Il motore matematico interno, basandosi sull'archivio del sistemista, applica automaticamente sormonti, tolleranze, sconti di ferramenta e produce in tre secondi netti un PDF pulito, chiaro e inequivocabile.
-Il tuo operatore in officina dovrà semplicemente leggere: *Profilo Anta A, Quantità 4, Taglio a 45°, Misura 1345 mm*. Fine della storia. Fine degli scarti.
-
-Se vuoi portare la tua officina nel nuovo millennio e ritrovare il tuo tempo libero, è arrivato il momento di fare una scelta radicale ma incredibilmente semplice.
+E prima di tagliare un'intera commessa, si taglia e si monta il primo serramento: se torna quello, tornano anche gli altri. Il tuo operatore in officina dovrà semplicemente leggere: *Profilo Anta A, Quantità 4, Taglio a 45°, Misura 1345 mm*.

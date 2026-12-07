@@ -129,9 +129,9 @@ export default async function handler(req, res) {
       text: [
         'Buongiorno,',
         '',
-        "grazie per l'iscrizione a SerraDesk, il programma per fare preventivi di serramenti con il disegno di ogni finestra e la distinta di taglio.",
+        "grazie per l'iscrizione a SerraDesk, il programma per fare preventivi di serramenti con il disegno di ogni finestra.",
         '',
-        "Per usarlo scelga il piano dalla pagina che vede entrando: si attiva subito e si disdice quando vuole.",
+        "Il configuratore lo puo' provare subito. Per salvare i preventivi e scaricare il PDF con il suo logo serve l'abbonamento: si attiva in un minuto e si disdice quando vuole.",
         "Se prima di abbonarsi vuole provarlo, risponda a questa mail dicendoci di cosa si occupa: valutiamo se attivarle qualche giorno di prova gratuita.",
         '',
         'Buon lavoro,',
@@ -141,8 +141,8 @@ export default async function handler(req, res) {
       html: `
         <div style="font-family: Helvetica, Arial, sans-serif; max-width: 560px; color: #1f2937; font-size: 15px; line-height: 1.6;">
           <p>Buongiorno,</p>
-          <p>grazie per l'iscrizione a <b>SerraDesk</b>, il programma per fare preventivi di serramenti con il disegno di ogni finestra e la distinta di taglio.</p>
-          <p>Per usarlo scelga il piano dalla pagina che vede entrando: si attiva subito e si disdice quando vuole.</p>
+          <p>grazie per l'iscrizione a <b>SerraDesk</b>, il programma per fare preventivi di serramenti con il disegno di ogni finestra.</p>
+          <p>Il configuratore lo può provare subito. Per salvare i preventivi e scaricare il PDF con il suo logo serve l'abbonamento: si attiva in un minuto e si disdice quando vuole.</p>
           <p>Se prima di abbonarsi vuole provarlo, <b>risponda a questa mail</b> dicendoci di cosa si occupa: valutiamo se attivarle qualche giorno di prova gratuita.</p>
           <p>Buon lavoro,<br>SerraDesk<br><a href="mailto:${escape(AVVISI_A)}" style="color:#2563eb">${escape(AVVISI_A)}</a></p>
         </div>`,

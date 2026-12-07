@@ -31,10 +31,6 @@ import { isClientePuntoAlluminio } from '../lib/personalizzazioni';
 export default function PreventiviPage() {
   const navigate = useNavigate();
   const { userProfile, userSettings, settingsLoadFailed, session, needsPayment } = useUser();
-  // La prova vale solo finche' non scade: isTrialExpired non esisteva nel
-  // contesto, quindi una prova scaduta continuava a vedere l'archivio profili.
-  const isTrialAccount = userProfile?.plan === 'trial' && !needsPayment;
-  const canAccessCAM = userProfile?.plan === 'pro' || userProfile?.plan === 'business' || userProfile?.role === 'admin' || isTrialAccount;
 
   const [isRestoring, setIsRestoring] = useState(true);
   const p = usePreventivo(isRestoring, setIsRestoring);
@@ -716,25 +712,6 @@ export default function PreventiviPage() {
     scaricaFile(pdf, nomeFileTrasmittanza(p.clientName, numero || p.riferimento));
   };
 
-  const handleExportDistinta = () => {
-    if (!userProfile) {
-      toast.info("La distinta di taglio richiede un abbonamento attivo.");
-      navigate('/login?mode=signup');
-      return;
-    }
-    if (!canAccessCAM) return;
-    // Salvo temporaneamente in sessionStorage e navigo a DistintaPage
-    const tmpOrder = {
-      id: p.editingOrderId,
-      cliente: p.clientName,
-      totale: p.totalePreventivo,
-      items: [...p.items, { ...p.altriDatiMeta, type: 'metadata', discount: p.sconto, iva: Number(p.iva), clientData: p.clientData, note: p.note, riferimento: p.riferimento }],
-      created_at: new Date().toISOString()
-    };
-    sessionStorage.setItem('sd_distinta_ordine', JSON.stringify(tmpOrder));
-    window.location.href = '/distinta'; // Naviga alla pagina distinta
-  };
-
   const handleApplyAiImport = (importedItems, customerData) => {
     if (customerData) {
       p.setClientName(customerData.name || '');
@@ -812,8 +789,6 @@ export default function PreventiviPage() {
         onExportDXF={puoScaricareDxf ? handleExportDXF : null}
         onExportAbacoPdf={handleExportAbacoPdf}
         onExportTrasmittanza={handleExportTrasmittanza}
-        onExportDistinta={handleExportDistinta}
-        canAccessCAM={canAccessCAM}
         isSaving={isSaving}
         onChangeProfileGlobale={() => setShowChangeProfileModal(true)}
       />

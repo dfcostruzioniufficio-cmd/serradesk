@@ -1,41 +1,26 @@
 import React, { useState } from 'react';
 import { useUser } from '../contexts/UserContext';
 import { supabase } from '../lib/supabaseClient';
-import { CheckCircle, XCircle, LogOut, Scissors } from 'lucide-react';
+import { CheckCircle, XCircle, LogOut } from 'lucide-react';
 
+// Un solo piano: il Pro esisteva solo per la distinta di taglio, tolta a
+// dicembre 2026. Sono i link Stripe dello Starter, gli stessi di prima.
 const PLANS = [
   {
-    name: 'Starter',
+    name: 'SerraDesk',
     monthlyPrice: 35,
     annualPrice: 350,
     stripeLinkMonthly: 'https://buy.stripe.com/28EcN533C5Wi7BXgam4c806',
     stripeLinkAnnual: 'https://buy.stripe.com/4gMcN533CckG1dzgam4c807',
-    description: 'Per chi inizia e vuole professionalizzare i propri preventivi.',
-    color: 'from-slate-500 to-slate-700',
+    description: 'Tutto il programma, un solo piano.',
+    color: 'from-blue-600 to-indigo-700',
     badge: null,
     features: [
       { text: 'Preventivi commerciali PDF', included: true },
       { text: 'Logo aziendale sui documenti', included: true },
       { text: 'Archivio materiali', included: true },
       { text: 'Preventivi illimitati', included: true },
-      { text: 'Distinta di Taglio CAM', included: false },
-    ],
-  },
-  {
-    name: 'Pro',
-    monthlyPrice: 59,
-    annualPrice: 590,
-    stripeLinkMonthly: 'https://buy.stripe.com/28EaEX8nWgAWf4p9LY4c802',
-    stripeLinkAnnual: 'https://buy.stripe.com/eVq3cvfQo98u4pL3nA4c803',
-    description: 'Per i professionisti seri. Include il potente motore CAM.',
-    color: 'from-blue-600 to-indigo-700',
-    badge: 'Più popolare',
-    features: [
-      { text: 'Preventivi commerciali PDF', included: true },
-      { text: 'Logo aziendale sui documenti', included: true },
-      { text: 'Archivio materiali', included: true },
-      { text: 'Preventivi illimitati', included: true },
-      { text: 'Distinta di Taglio CAM', included: true },
+      { text: 'Abaco e scheda della trasmittanza in PDF', included: true },
     ],
   },
 ];
@@ -75,7 +60,7 @@ export default function PaywallPage() {
               che non esiste piu'. Non rimetterla senza che sia vera: chi ci
               scrive la chiede, e il prezzo scritto sulla pagina e' un impegno. */}
           <h1 className="text-4xl md:text-5xl font-black mb-4">
-            Scegli il tuo piano
+            Abbonati a SerraDesk
           </h1>
           <p className="text-xl text-gray-400">
             Sblocca l'accesso completo a SerraDesk. Nessun vincolo, disdici quando vuoi.
@@ -101,9 +86,9 @@ export default function PaywallPage() {
         </div>
 
         {/* PRICING TABLE */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 gap-8 max-w-md w-full mx-auto">
           {PLANS.map((plan, i) => (
-            <div key={i} className={`relative rounded-2xl border ${i === 1 ? 'border-blue-500/50 bg-gradient-to-b from-blue-950/50 to-[#0a0f1e] scale-105' : 'border-white/10 bg-white/5'} p-8 flex flex-col`}>
+            <div key={i} className={`relative rounded-2xl border ${i === PLANS.length - 1 ? 'border-blue-500/50 bg-gradient-to-b from-blue-950/50 to-[#0a0f1e]' : 'border-white/10 bg-white/5'} p-8 flex flex-col`}>
               {plan.badge && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-blue-500 to-violet-500 text-white text-xs font-black px-4 py-1 rounded-full whitespace-nowrap">
                   {plan.badge}
@@ -139,7 +124,7 @@ export default function PaywallPage() {
               </div>
               
                 <button 
-                  className={`mt-auto text-center font-bold py-4 rounded-xl transition-all ${i === 1 ? 'bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 text-white shadow-lg shadow-blue-500/25' : 'bg-white/10 hover:bg-white/15 text-white border border-white/20'}`}
+                  className={`mt-auto text-center font-bold py-4 rounded-xl transition-all ${i === PLANS.length - 1 ? 'bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 text-white shadow-lg shadow-blue-500/25' : 'bg-white/10 hover:bg-white/15 text-white border border-white/20'}`}
                   onClick={() => {
                     const baseUrl = isAnnual ? plan.stripeLinkAnnual : plan.stripeLinkMonthly;
                     // Note: If URL already has ?, we should append with & instead of ?.
@@ -158,7 +143,7 @@ export default function PaywallPage() {
                     window.location.href = checkoutUrl;
                   }}
                 >
-                  {isAnnual ? `Scegli ${plan.name} Annuale` : `Scegli ${plan.name} Mensile`}
+                  {isAnnual ? 'Abbonati, pagamento annuale' : 'Abbonati, pagamento mensile'}
                 </button>
             </div>
           ))}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Trash2, Save, Plus, Download, Lock, MoreVertical, HelpCircle, PenTool, LayoutGrid, Thermometer } from 'lucide-react';
+import { Trash2, Save, Plus, Download, MoreVertical, HelpCircle, PenTool, LayoutGrid, Thermometer } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 export default function QuoteToolbar({
@@ -15,8 +15,6 @@ export default function QuoteToolbar({
   onExportDXF,
   onExportAbacoPdf,
   onExportTrasmittanza,
-  onExportDistinta,
-  canAccessCAM,
   isSaving,
   onChangeProfileGlobale
 }) {

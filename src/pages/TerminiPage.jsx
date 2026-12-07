@@ -19,7 +19,7 @@ export default function TerminiPage() {
 
           <h2 className="text-2xl font-bold text-gray-900 mt-8 mb-4">1. Oggetto del Servizio</h2>
           <p>
-            SerraDesk è una piattaforma B2B (Business to Business) dedicata ai professionisti del settore serramenti per la creazione di preventivi e distinte di taglio. 
+            SerraDesk è una piattaforma B2B (Business to Business) dedicata ai professionisti del settore serramenti per la creazione di preventivi. 
             Il Servizio è offerto "as is" (così com'è) e "as available" (come disponibile).
           </p>
 

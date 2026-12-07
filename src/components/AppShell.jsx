@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   FilePlus2,
   FolderOpen,
-  Scissors,
   Settings,
   BookOpen,
   LogOut,
@@ -29,7 +28,6 @@ const BASE_NAV = [
   // Layers e non Settings: l'ingranaggio e' gia' quello di Impostazioni, e
   // due voci con la stessa icona non si distinguono a colpo d'occhio.
   { name: 'Archivio Sistemi', path: '/archivio', icon: Layers },
-  { name: 'Distinta Taglio', path: '/distinta', icon: Scissors },
   { name: 'Impostazioni', path: '/settings', icon: Settings },
   { name: 'Guida', path: '/guida', icon: BookOpen },
 ];

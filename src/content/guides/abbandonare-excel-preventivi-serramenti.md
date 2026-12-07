@@ -28,9 +28,9 @@ L'alluminio, il PVC e il vetro subiscono rincari costanti. In Excel, aggiornare 
 I software per serramentisti un tempo costavano migliaia di euro all'anno. Oggi, grazie al cloud, esistono soluzioni agili, gratuite o a basso costo, nate specificamente per il nostro settore.
 
 Un buon configuratore ti permette di:
-- **Inserire solo Base e Altezza:** Il sistema sa già come calcolare arie, sormonti, listelli fermavetro e maggiorazioni.
-- **Generare documenti con 1 click:** Stampa in automatico il preventivo commerciale (senza i dettagli tecnici per il cliente) e la distinta di taglio (per gli operai in officina).
-- **Avere i profili salvati:** Un archivio dove configuri le sezioni (es. Telaio a Z, Anta arrotondata) una volta sola.
+- **Inserire solo Base e Altezza:** Il disegno del serramento e il prezzo dal tuo listino si fanno da soli.
+- **Generare documenti con 1 click:** Stampa in automatico il preventivo commerciale con il tuo logo, i disegni e il totale, senza dettagli tecnici che al cliente non servono.
+- **Avere i profili salvati:** Un archivio dove salvi profili, vetri e prezzi una volta sola.
 
 ## SerraDesk: la fine dei fogli di calcolo
 

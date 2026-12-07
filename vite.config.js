@@ -304,7 +304,7 @@ export default defineConfig({
 			manifest: {
 				name: 'SerraDesk — Preventivi Serramenti',
 				short_name: 'SerraDesk',
-				description: 'Preventivi e distinte di taglio per serramentisti.',
+				description: 'Preventivi per serramentisti.',
 				lang: 'it',
 				// Chi apre l'app installata trova il login. Se la sessione è
 				// già attiva, /login rimanda da solo a /preventivi, quindi chi

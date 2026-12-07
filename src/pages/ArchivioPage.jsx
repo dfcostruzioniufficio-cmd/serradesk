@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '../lib/supabaseClient';
-import { Plus, Trash2, ChevronDown, ChevronUp, Edit, Copy } from 'lucide-react';
+import { Plus, Trash2, Edit, Copy } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
-import PersianaTaglioForm from '../components/archivio/PersianaTaglioForm';
 import ProfiliPreventivoPanel from '../components/archivio/ProfiliPreventivoPanel';
 import ProfiliPreimpostatiPanel from '../components/archivio/ProfiliPreimpostatiPanel';
 
@@ -66,21 +65,6 @@ function Row({ label, hint, children }) {
       <Label className="text-xs font-semibold text-gray-700">{label}</Label>
       {hint && <p className="text-[10px] text-gray-400 leading-tight">{hint}</p>}
       <div className="mt-0.5">{children}</div>
-    </div>
-  );
-}
-
-function ProfiloBox({ title, subtitle, color, children }) {
-  const [open, setOpen] = useState(true);
-  return (
-    <div className="border-2 rounded-xl overflow-hidden" style={{ borderColor: color }}>
-      <button type="button" onClick={() => setOpen(o => !o)}
-        className="w-full flex justify-between items-center px-4 py-2.5 text-left font-bold text-white text-sm"
-        style={{ background: color }}>
-        <span>{title}</span>
-        {open ? <ChevronUp size={14}/> : <ChevronDown size={14}/>}
-      </button>
-      {open && <div className="p-3 bg-white"><p className="text-xs text-gray-500 mb-2 italic">{subtitle}</p>{children}</div>}
     </div>
   );
 }
@@ -334,25 +318,8 @@ export default function ArchivioPage() {
     }
   };
 
-  const applyPreset = (type) => {
-    if (type === 'pvc') {
-      setForm(p => ({
-        ...p,
-        profilo_lati: { ...p.profilo_lati, aletta_mm: 30, saldatura_mm: 6, tolleranza_mm: 5 },
-        profilo_basso: { ...p.profilo_basso, aletta_mm: 0, saldatura_mm: 6, tolleranza_mm: 5 },
-        profilo_anta: { ...p.profilo_anta, rebate_mm: 64, sormonto_mm: 20, saldatura_mm: 6, ingombro_vista_mm: 70, gioco_centrale_mm: 0 },
-        profilo_riporto: { ...p.profilo_riporto, taglio_extra_mm: 0 }
-      }));
-    } else if (type === 'alu') {
-      setForm(p => ({
-        ...p,
-        profilo_lati: { ...p.profilo_lati, aletta_mm: 22, saldatura_mm: 0, tolleranza_mm: 5 },
-        profilo_basso: { ...p.profilo_basso, aletta_mm: 0, saldatura_mm: 0, tolleranza_mm: 5 },
-        profilo_anta: { ...p.profilo_anta, rebate_mm: 50, sormonto_mm: 15, saldatura_mm: 0, ingombro_vista_mm: 60, gioco_centrale_mm: 5 },
-        profilo_riporto: { ...p.profilo_riporto, taglio_extra_mm: 0 }
-      }));
-    }
-  };
+  // Senza prezzo a peso la seconda scheda non serve: si resta sui dati commerciali.
+  const scheda = form.calcType === 'kg' ? formTab : 'commerciale';
 
   const C = { BATTENTE: '#1e3a5f', FISSO: '#2d6a4f', SCORREVOLE: '#7b2d8b' };
 
@@ -402,6 +369,10 @@ export default function ArchivioPage() {
                       </Button>
                     )}
                   </div>
+                  {/* La distinta di taglio non c'e' piu' (dicembre 2026): la
+                      seconda scheda resta solo per i pesi dei profili, che
+                      servono al prezzo a peso. */}
+                  {form.calcType === 'kg' && (
                   <div className="bg-gray-100 px-4 pb-4 border-b">
                     <div className="flex gap-2">
                       <Button 
@@ -416,13 +387,14 @@ export default function ArchivioPage() {
                         onClick={() => setFormTab('taglio')}
                         className={formTab === 'taglio' ? 'bg-orange-600 hover:bg-orange-700 text-white border-transparent' : 'text-orange-600 border-orange-200 hover:bg-orange-50'}
                       >
-                        2. Dati di Taglio (Avanzato)
+                        2. Pesi dei profili
                       </Button>
                     </div>
                   </div>
+                  )}
 
               <div className="p-5 space-y-4">
-                {formTab === 'commerciale' && (
+                {scheda === 'commerciale' && (
                   <div className="space-y-4 animate-in fade-in slide-in-from-left-4 duration-300">
                     <Row label="Nome del Sistema" hint="Un nome che riconosci facilmente (es. Deceuninck Elegant 76)">
                       <Input value={form.nome} onChange={e => n('nome', e.target.value)} placeholder="es. Deceuninck Elegant 76 Battente"/>
@@ -499,114 +471,31 @@ export default function ArchivioPage() {
                       </label>
                     </div>
 
-                    <Button onClick={() => setFormTab('taglio')} variant="outline" className="w-full mt-2 text-blue-700 border-blue-200 hover:bg-blue-50">
-                      Continua con i Dati di Taglio →
-                    </Button>
-                  </div>
-                )}
-
-                {formTab === 'taglio' && form.tipologia === 'PERSIANA' && (
-                  <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
-                    {/* Una persiana non ha vetro, battuta ne' fermavetro: i campi
-                        della finestra qui sarebbero solo fuorvianti. */}
-                    <PersianaTaglioForm
-                      value={form.specs?.persiana}
-                      onChange={(persiana) => setForm((p) => ({ ...p, specs: { ...p.specs, persiana } }))}
-                    />
-                    <Button onClick={() => setFormTab('commerciale')} variant="ghost" className="w-full mt-2 text-gray-500">
-                      ← Torna ai Dati Commerciali
-                    </Button>
-                  </div>
-                )}
-
-                {formTab === 'taglio' && form.tipologia !== 'PERSIANA' && (
-                  <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
-                    <div className="flex justify-between items-center bg-orange-50 p-3 rounded-xl border border-orange-200">
-                      <div>
-                        <p className="text-xs font-bold text-orange-800">Motore Distinta Base (CAM)</p>
-                        <p className="text-[10px] text-orange-600">Seleziona un preset per compilare rapidamente le tolleranze.</p>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button size="sm" variant="outline" className="h-7 text-xs bg-white" onClick={() => applyPreset('pvc')}>Preset PVC</Button>
-                        <Button size="sm" variant="outline" className="h-7 text-xs bg-white" onClick={() => applyPreset('alu')}>Preset Alluminio</Button>
-                      </div>
-                    </div>
-
-                    <ProfiloBox
-                      title="Profilo Telaio (Lati Sup, Sx, Dx)"
-                      subtitle="Solitamente il profilo 'a Z'. Formano i 3 lati su cui batte l'anta."
-                      color="#1e3a5f">
-                      <div className="grid grid-cols-2 gap-2">
-                        <Row label="Codice Profilo"><Input className="h-8 text-xs" value={form.profilo_lati.codice} onChange={e => f('profilo_lati','codice',e.target.value)} placeholder="es. TEL-Z30"/></Row>
-                        <Row label="Descrizione"><Input className="h-8 text-xs" value={form.profilo_lati.descrizione} onChange={e => f('profilo_lati','descrizione',e.target.value)}/></Row>
-                        <Row label="Aletta battuta (mm)"><Input type="number" className="h-8 text-xs" value={form.profilo_lati.aletta_mm} onChange={e => f('profilo_lati','aletta_mm',Number(e.target.value))}/></Row>
-                        <Row label="Aria posa (mm)"><Input type="number" className="h-8 text-xs" value={form.profilo_lati.tolleranza_mm} onChange={e => f('profilo_lati','tolleranza_mm',Number(e.target.value))}/></Row>
-                        <Row label="Saldatura (mm)"><Input type="number" className="h-8 text-xs" value={form.profilo_lati.saldatura_mm} onChange={e => f('profilo_lati','saldatura_mm',Number(e.target.value))}/></Row>
-                        {form.calcType === 'kg' && <Row label="Peso (Kg/ml)"><Input type="number" className="h-8 text-xs border-blue-400 bg-blue-50" value={form.profilo_lati.peso_kg_ml || ''} onChange={e => f('profilo_lati','peso_kg_ml',Number(e.target.value))}/></Row>}
-                      </div>
-                    </ProfiloBox>
-
-                    <ProfiloBox
-                      title="Profilo Davanzale (Lato Inf)"
-                      subtitle="Lato basso del telaio, spesso senza aletta."
-                      color="#2d6a4f">
-                      <div className="grid grid-cols-2 gap-2">
-                        <Row label="Codice Profilo"><Input className="h-8 text-xs" value={form.profilo_basso.codice} onChange={e => f('profilo_basso','codice',e.target.value)} placeholder="es. TEL-INF"/></Row>
-                        <Row label="Descrizione"><Input className="h-8 text-xs" value={form.profilo_basso.descrizione} onChange={e => f('profilo_basso','descrizione',e.target.value)}/></Row>
-                        <Row label="Aletta battuta (mm)"><Input type="number" className="h-8 text-xs" value={form.profilo_basso.aletta_mm} onChange={e => f('profilo_basso','aletta_mm',Number(e.target.value))}/></Row>
-                        <Row label="Saldatura (mm)"><Input type="number" className="h-8 text-xs" value={form.profilo_basso.saldatura_mm} onChange={e => f('profilo_basso','saldatura_mm',Number(e.target.value))}/></Row>
-                        {form.calcType === 'kg' && <Row label="Peso (Kg/ml)"><Input type="number" className="h-8 text-xs border-blue-400 bg-blue-50" value={form.profilo_basso.peso_kg_ml || ''} onChange={e => f('profilo_basso','peso_kg_ml',Number(e.target.value))}/></Row>}
-                      </div>
-                    </ProfiloBox>
-
-                    {form.tipologia !== 'FISSO' && form.tipologia !== 'TAPPARELLA' && form.tipologia !== 'CASSONETTO' && form.tipologia !== 'PORTA_BLINDATA' && form.tipologia !== 'ZANZARIERA' && form.tipologia !== 'TENDA' && (
-                      <>
-                        <ProfiloBox
-                          title="Profilo Anta (Cornice Mobile)"
-                          subtitle="Profilo a T per l'apertura."
-                          color="#7b2d8b">
-                          <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                            <Row label="Codice Profilo"><Input className="h-8 text-xs" value={form.profilo_anta.codice} onChange={e => f('profilo_anta','codice',e.target.value)} placeholder="es. ANT-T70"/></Row>
-                            <Row label="Descrizione"><Input className="h-8 text-xs" value={form.profilo_anta.descrizione} onChange={e => f('profilo_anta','descrizione',e.target.value)}/></Row>
-                            <Row label="Ingombro a vista (mm)" hint="Larghezza del nodo per fermavetri"><Input type="number" className="h-8 text-xs" value={form.profilo_anta.ingombro_vista_mm} onChange={e => f('profilo_anta','ingombro_vista_mm',Number(e.target.value))}/></Row>
-                            <Row label="Battuta telaio (mm)"><Input type="number" className="h-8 text-xs" value={form.profilo_anta.rebate_mm} onChange={e => f('profilo_anta','rebate_mm',Number(e.target.value))}/></Row>
-                            <Row label="Sormonto (mm)"><Input type="number" className="h-8 text-xs" value={form.profilo_anta.sormonto_mm} onChange={e => f('profilo_anta','sormonto_mm',Number(e.target.value))}/></Row>
-                            <Row label="Gioco Centr. (mm)" hint="Spazio aria tra 2 ante"><Input type="number" className="h-8 text-xs" value={form.profilo_anta.gioco_centrale_mm || ''} onChange={e => f('profilo_anta','gioco_centrale_mm',Number(e.target.value))}/></Row>
-                            <Row label="Saldatura (mm)"><Input type="number" className="h-8 text-xs" value={form.profilo_anta.saldatura_mm} onChange={e => f('profilo_anta','saldatura_mm',Number(e.target.value))}/></Row>
-                            {form.calcType === 'kg' && <Row label="Peso (Kg/ml)"><Input type="number" className="h-8 text-xs border-blue-400 bg-blue-50" value={form.profilo_anta.peso_kg_ml || ''} onChange={e => f('profilo_anta','peso_kg_ml',Number(e.target.value))}/></Row>}
-                          </div>
-                        </ProfiloBox>
-
-                        <ProfiloBox
-                          title="Scambio Battuta (Riporto Centrale)"
-                          subtitle="Profilo per la chiusura dell'anta principale sull'anta secondaria (per 2+ ante)."
-                          color="#d97706">
-                          <div className="grid grid-cols-2 gap-2">
-                            <Row label="Codice Profilo"><Input className="h-8 text-xs" value={form.profilo_riporto.codice} onChange={e => f('profilo_riporto','codice',e.target.value)} placeholder="es. RIP-70"/></Row>
-                            <Row label="Descrizione"><Input className="h-8 text-xs" value={form.profilo_riporto.descrizione} onChange={e => f('profilo_riporto','descrizione',e.target.value)}/></Row>
-                            <Row label="Taglio Extra (mm)" hint="Saldatura o aria aggiuntiva"><Input type="number" className="h-8 text-xs" value={form.profilo_riporto.taglio_extra_mm} onChange={e => f('profilo_riporto','taglio_extra_mm',Number(e.target.value))}/></Row>
-                            {form.calcType === 'kg' && <Row label="Peso (Kg/ml)"><Input type="number" className="h-8 text-xs border-blue-400 bg-blue-50" value={form.profilo_riporto.peso_kg_ml || ''} onChange={e => f('profilo_riporto','peso_kg_ml',Number(e.target.value))}/></Row>}
-                          </div>
-                        </ProfiloBox>
-                      </>
+                    {form.calcType === 'kg' && (
+                      <Button onClick={() => setFormTab('taglio')} variant="outline" className="w-full mt-2 text-blue-700 border-blue-200 hover:bg-blue-50">
+                        Continua con i pesi dei profili →
+                      </Button>
                     )}
+                  </div>
+                )}
 
-                    <ProfiloBox
-                      title="Profilo Fermavetro"
-                      subtitle="Regoli fermavetro calcolati in base alla luce netta dell'anta o del telaio (se fisso)."
-                      color="#059669">
-                      <div className="grid grid-cols-2 gap-2">
-                        <Row label="Codice Profilo"><Input className="h-8 text-xs" value={form.profilo_fermavetro.codice} onChange={e => f('profilo_fermavetro','codice',e.target.value)} placeholder="es. FERM-24"/></Row>
-                        <Row label="Descrizione"><Input className="h-8 text-xs" value={form.profilo_fermavetro.descrizione} onChange={e => f('profilo_fermavetro','descrizione',e.target.value)}/></Row>
-                      </div>
-                    </ProfiloBox>
-                    
+                {scheda === 'taglio' && (
+                  <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
+                    <p className="text-xs text-gray-500">
+                      Con il prezzo a peso il serramento costa: metri di profilo × peso al metro (più il 5% di sfrido) × prezzo al kg, più il vetro.
+                      Scrivi qui il peso al metro di ogni profilo, dalla scheda del produttore.
+                    </p>
+                    <div className="grid grid-cols-2 gap-3">
+                      <Row label="Telaio, tutto il giro (Kg/ml)"><Input type="number" className="h-9 text-sm" value={form.profilo_lati.peso_kg_ml || ''} onChange={e => f('profilo_lati','peso_kg_ml',Number(e.target.value))}/></Row>
+                      <Row label="Anta (Kg/ml)"><Input type="number" className="h-9 text-sm" value={form.profilo_anta.peso_kg_ml || ''} onChange={e => f('profilo_anta','peso_kg_ml',Number(e.target.value))}/></Row>
+                      <Row label="Riporto centrale (Kg/ml)"><Input type="number" className="h-9 text-sm" value={form.profilo_riporto.peso_kg_ml || ''} onChange={e => f('profilo_riporto','peso_kg_ml',Number(e.target.value))}/></Row>
+                    </div>
                     <Button onClick={() => setFormTab('commerciale')} variant="ghost" className="w-full mt-2 text-gray-500">
                       ← Torna ai Dati Commerciali
                     </Button>
                   </div>
                 )}
-                
+
                 <div className="pt-4 border-t mt-4">
                   <Button onClick={handleSave} className="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-4 shadow-md text-lg">
                     {editingId ? 'Aggiorna Profilo' : 'Salva Profilo in Archivio'}
