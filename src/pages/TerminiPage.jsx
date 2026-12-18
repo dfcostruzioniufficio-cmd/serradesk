@@ -54,14 +54,34 @@ export default function TerminiPage() {
             SerraDesk agisce esclusivamente come fornitore dell'infrastruttura tecnologica.
           </p>
 
-          <h2 className="text-2xl font-bold text-gray-900 mt-8 mb-4">6. Modifiche ai Termini</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mt-8 mb-4">6. Trattamento dei Dati per Conto dell'Utente</h2>
+          <p>
+            Per i dati dei clienti finali che l'Utente inserisce nel Software o che riceve dal preventivatore pubblicato sul proprio sito,
+            l'Utente è Titolare del trattamento e nomina SerraDesk Responsabile del trattamento ai sensi dell'art. 28 GDPR. SerraDesk si impegna a:
+          </p>
+          <ul className="list-disc pl-6 space-y-1">
+            <li>trattare quei dati solo per erogare il Servizio e secondo le istruzioni dell'Utente, senza usarli per scopi propri;</li>
+            <li>garantire che chi vi ha accesso sia tenuto alla riservatezza;</li>
+            <li>adottare misure di sicurezza adeguate (connessione cifrata, accesso protetto, separazione dei dati tra utenti);</li>
+            <li>avvalersi solo dei fornitori indicati nell'<Link to="/privacy" className="text-blue-600 hover:underline">Informativa sulla Privacy</Link>, vincolati agli stessi obblighi, e informare l'Utente se ne cambia qualcuno;</li>
+            <li>aiutare l'Utente a rispondere alle richieste dei suoi clienti (accesso, rettifica, cancellazione);</li>
+            <li>avvisare l'Utente senza ritardo in caso di violazione dei dati che lo riguardi;</li>
+            <li>cancellare i dati alla chiusura dell'account, salvo obblighi di legge, dopo aver dato all'Utente la possibilità di scaricare i propri documenti.</li>
+          </ul>
+
+          <h2 className="text-2xl font-bold text-gray-900 mt-8 mb-4">7. Legge Applicabile</h2>
+          <p>
+            I presenti Termini sono regolati dalla legge italiana.
+          </p>
+
+          <h2 className="text-2xl font-bold text-gray-900 mt-8 mb-4">8. Modifiche ai Termini</h2>
           <p>
             SerraDesk si riserva il diritto di modificare i presenti Termini in qualsiasi momento. Gli Utenti saranno informati via email o tramite avviso in piattaforma. 
             L'uso continuato del Servizio dopo le modifiche implica l'accettazione dei nuovi Termini.
           </p>
           
           <div className="mt-12 text-sm text-gray-500 border-t pt-8">
-            Ultimo aggiornamento: Giugno 2026.<br/>
+            Ultimo aggiornamento: Dicembre 2026.<br/>
             Per domande tecniche o legali relative ai termini d'uso: info@serradesk.it
           </div>
         </div>

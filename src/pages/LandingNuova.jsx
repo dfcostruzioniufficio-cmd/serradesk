@@ -1,10 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { ArrowRight, Check, X, PencilRuler, Euro, FileText, Archive, Smartphone, Thermometer } from 'lucide-react';
 import WindowPreview from '../components/WindowPreview';
 import SEOManager from '../components/SEOManager';
-import { StileEffetti, Tilt, Spazio, LuciDiScena, Finestra3D } from '../components/landing/Effetti';
 
 /**
  * Pagina iniziale "ad effetto", sul modello del sito di DF Costruzioni: il
@@ -44,8 +43,8 @@ const CAPITOLI = [
   { n: '06', titolo: 'Inviato', testo: 'Dal telefono, anche in cantiere. Il cliente vede il serramento prima ancora di ordinarlo.' },
 ];
 
-// Scuro per i momenti "cinema" (apertura, racconto, finale): un blu vivo che
-// sfuma verso il viola del logo, non nero. Chiaro per provare e scegliere.
+// Scuro per apertura, racconto e finale: un blu notte
+// pieno, senza sfumature. Chiaro per provare e scegliere.
 const C = {
   notte: '#0F1838',
   notte2: '#18224A',
@@ -55,8 +54,11 @@ const C = {
   blu: '#3B82F6',
   viola: '#8B5CF6',
 };
-const GRAD = `linear-gradient(90deg, ${C.blu}, ${C.viola})`;
-const SCURO = 'linear-gradient(180deg, #111B42 0%, #0F1838 55%, #1A1A4A 100%)';
+// Un colore pieno, senza sfumature ne' bagliori: il titolare a dicembre 2026
+// ha chiesto di togliere luci e corsivi "che ormai hanno tutti i siti fatti
+// con l'AI". ACC sui fondi chiari, ACC_CHIARO sulle scritte sui fondi scuri.
+const ACC = '#3454E0';
+const ACC_CHIARO = '#8FA4FF';
 const L = {
   sfondo: '#F4F7FC',
   carta: '#FFFFFF',
@@ -203,7 +205,7 @@ function Chip({ attivo, children }) {
     <span
       className="px-3 py-1.5 rounded-full text-xs md:text-sm font-semibold transition-colors duration-300"
       style={attivo
-        ? { background: GRAD, color: '#fff' }
+        ? { background: ACC, color: '#fff' }
         : { border: `1px solid ${C.bordo}`, background: 'rgba(255,255,255,0.04)', color: C.tenue }}
     >
       {children}
@@ -275,13 +277,13 @@ function Telefono() {
   return (
     <div className="relative" style={{ opacity: Math.max(0.15, svanisce), transition: 'opacity .2s' }}>
       {/* schede che galleggiano intorno */}
-      <div className="hidden lg:block absolute z-20 left-0 xl:-left-4 top-24 sd-galleggia" style={{ opacity: fase(t, 4.0, 4.6) * svanisce }}>
+      <div className="hidden lg:block absolute z-20 left-0 xl:-left-4 top-24 " style={{ opacity: fase(t, 4.0, 4.6) * svanisce }}>
         <Pannello><div className="text-[11px]" style={{ color: C.tenue }}>Dal tuo listino</div><div className="font-display font-bold text-xl tabular-nums" style={{ color: C.testo }}>{euro(es.prezzo)}</div></Pannello>
       </div>
-      <div className="hidden lg:block absolute z-20 right-0 xl:-right-6 top-56 sd-galleggia-2" style={{ opacity: fase(t, 3.2, 3.8) * svanisce }}>
+      <div className="hidden lg:block absolute z-20 right-0 xl:-right-6 top-56 " style={{ opacity: fase(t, 3.2, 3.8) * svanisce }}>
         <Pannello><div className="text-[11px]" style={{ color: C.tenue }}>Trasmittanza</div><div className="font-display font-bold text-lg" style={{ color: C.testo }}>Uw 1,60 W/m²K</div></Pannello>
       </div>
-      <div className="hidden lg:block absolute z-20 left-0 xl:-left-6 bottom-28 sd-galleggia-2" style={{ opacity: fase(t, 6.4, 7.0) * svanisce }}>
+      <div className="hidden lg:block absolute z-20 left-0 xl:-left-6 bottom-28 " style={{ opacity: fase(t, 6.4, 7.0) * svanisce }}>
         <Pannello><div className="text-[11px]" style={{ color: C.tenue }}>PDF pronto</div><div className="font-display font-bold text-lg" style={{ color: C.testo }}>n. 19/2026</div></Pannello>
       </div>
 
@@ -302,7 +304,7 @@ function Telefono() {
                 const on = scelto && m === es.modello;
                 return (
                   <span key={m} className="relative px-2.5 py-1 rounded-lg text-[10px] font-semibold"
-                    style={on ? { background: GRAD, color: '#fff' } : { background: '#fff', border: '1px solid #E3E7F0' }}>
+                    style={on ? { background: ACC, color: '#fff' } : { background: '#fff', border: '1px solid #E3E7F0' }}>
                     {m}<Onda attiva={m === es.modello && t > 0.75 && t < 1.25} />
                   </span>
                 );
@@ -332,7 +334,7 @@ function Telefono() {
                 <div className="text-[9px] text-gray-500">{es.mq} m² × {es.listino} €/m²</div>
                 <div className="text-[18px] font-extrabold tabular-nums">{euro(prezzo)}</div>
               </div>
-              <span className="relative px-3 py-2 rounded-lg text-[11px] font-bold text-white" style={{ background: aggiunto ? '#16A34A' : GRAD }}>
+              <span className="relative px-3 py-2 rounded-lg text-[11px] font-bold text-white" style={{ background: aggiunto ? '#16A34A' : ACC }}>
                 {aggiunto ? 'Aggiunto ✓' : 'Aggiungi'}<Onda attiva={t > 5.1 && t < 5.6} />
               </span>
             </div>
@@ -365,10 +367,10 @@ function Telefono() {
                 <div className="h-px bg-gray-200 mb-2" />
                 <div className="flex justify-between items-baseline">
                   <span className="text-[9px] font-bold">TOTALE</span>
-                  <span className="text-[15px] font-extrabold tabular-nums" style={{ backgroundImage: GRAD, WebkitBackgroundClip: 'text', color: 'transparent' }}>€ {es.tot}</span>
+                  <span className="text-[15px] font-extrabold tabular-nums" style={{ color: ACC }}>€ {es.tot}</span>
                 </div>
                 <div className="mt-3 h-9 rounded-lg flex items-center justify-center text-[11px] font-bold text-white transition-colors"
-                  style={{ background: inviato ? '#16A34A' : GRAD }}>
+                  style={{ background: inviato ? '#16A34A' : ACC }}>
                   {inviato ? 'Inviato al cliente ✓' : 'Invia al cliente'}
                 </div>
               </div>
@@ -385,22 +387,22 @@ function DisegnoTecnico() {
   const linea = { fill: 'none', stroke: '#7C8DB5', strokeWidth: 1.2 };
   return (
     <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={{ opacity: 0.16 }}>
-      <g className="sd-traccia">
+      <g>
         {/* telaio e ante */}
-        <rect x="860" y="150" width="440" height="580" {...linea} pathLength="1" />
-        <rect x="884" y="174" width="196" height="532" {...linea} pathLength="1" />
-        <rect x="1080" y="174" width="196" height="532" {...linea} pathLength="1" />
+        <rect x="860" y="150" width="440" height="580" {...linea} />
+        <rect x="884" y="174" width="196" height="532" {...linea} />
+        <rect x="1080" y="174" width="196" height="532" {...linea} />
         {/* aperture: vertice dal lato della maniglia */}
-        <path d="M884 174 L1080 440 L884 706" {...linea} strokeDasharray="6 6" pathLength="1" />
-        <path d="M1276 174 L1080 440 L1276 706" {...linea} strokeDasharray="6 6" pathLength="1" />
+        <path d="M884 174 L1080 440 L884 706" {...linea} strokeDasharray="6 6" />
+        <path d="M1276 174 L1080 440 L1276 706" {...linea} strokeDasharray="6 6" />
         {/* quote */}
-        <path d="M860 780 L1300 780 M860 770 L860 790 M1300 770 L1300 790" {...linea} pathLength="1" />
-        <path d="M1350 150 L1350 730 M1340 150 L1360 150 M1340 730 L1360 730" {...linea} pathLength="1" />
+        <path d="M860 780 L1300 780 M860 770 L860 790 M1300 770 L1300 790" {...linea} />
+        <path d="M1350 150 L1350 730 M1340 150 L1360 150 M1340 730 L1360 730" {...linea} />
         {/* sezione del profilo */}
-        <path d="M120 640 h90 v28 h-30 v52 h-60 z M150 668 h30 v36 h-30 z" {...linea} pathLength="1" />
-        <path d="M120 760 L330 760 M120 750 L120 770 M330 750 L330 770" {...linea} pathLength="1" />
+        <path d="M120 640 h90 v28 h-30 v52 h-60 z M150 668 h30 v36 h-30 z" {...linea} />
+        <path d="M120 760 L330 760 M120 750 L120 770 M330 750 L330 770" {...linea} />
       </g>
-      <g fill="#7C8DB5" fontFamily="IBM Plex Mono, monospace" fontSize="18" className="sd-quote-testo">
+      <g fill="#7C8DB5" fontFamily="IBM Plex Mono, monospace" fontSize="18">
         <text x="1080" y="815" textAnchor="middle">1480</text>
         <text x="1385" y="445" textAnchor="middle" transform="rotate(90 1385 445)">1540</text>
         <text x="225" y="795" textAnchor="middle">ER750TT · 75</text>
@@ -443,17 +445,13 @@ function Racconto() {
             WebkitMaskImage: 'radial-gradient(ellipse at 60% 50%, black 20%, transparent 75%)',
           }}
         />
-        <div
-          className="absolute rounded-full blur-3xl"
-          style={{ width: 620, height: 620, right: '8%', top: '18%', background: `radial-gradient(circle, rgba(139,92,246,0.22), transparent 65%)` }}
-        />
 
         <div className="relative h-full max-w-6xl mx-auto px-5 md:px-8 grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-6 md:gap-10 items-center pt-16 md:pt-0">
           {/* indice dei capitoli (computer) / capitolo corrente (telefono) */}
           <div className="self-start md:self-center">
             <div className="md:hidden">
               <div className="flex items-baseline gap-3">
-                <span className="sd-serif italic text-6xl leading-none" style={{ color: 'transparent', WebkitTextStroke: `1px ${C.tenue}` }}>{CAPITOLI[cap].n}</span>
+                <span className="font-mono text-4xl leading-none" style={{ color: ACC_CHIARO }}>{CAPITOLI[cap].n}</span>
                 <span className="font-display font-bold text-3xl" style={{ color: C.testo }}>{CAPITOLI[cap].titolo}</span>
               </div>
               <p className="mt-2 text-[15px] leading-snug" style={{ color: C.tenue }}>{CAPITOLI[cap].testo}</p>
@@ -464,7 +462,7 @@ function Racconto() {
                 return (
                   <li key={c.n} className="transition-all duration-500" style={{ opacity: attivo ? 1 : i < cap ? 0.45 : 0.28 }}>
                     <div className="flex items-baseline gap-4">
-                      <span className="sd-serif italic text-3xl w-10" style={{ color: attivo ? C.viola : C.tenue }}>{c.n}</span>
+                      <span className="font-mono text-lg w-10" style={{ color: attivo ? ACC_CHIARO : C.tenue }}>{c.n}</span>
                       <span className="font-display font-bold" style={{ color: C.testo, fontSize: attivo ? 34 : 22, transition: 'font-size .4s' }}>{c.titolo}</span>
                     </div>
                     <p
@@ -583,7 +581,7 @@ function Racconto() {
                   <div className="h-px bg-gray-200 mb-2" />
                   <div className="flex justify-between items-baseline">
                     <span className="text-[10px] font-bold">TOTALE</span>
-                    <span className="text-[17px] font-extrabold tabular-nums" style={{ backgroundImage: GRAD, WebkitBackgroundClip: 'text', color: 'transparent' }}>€ 8.793,82</span>
+                    <span className="text-[17px] font-extrabold tabular-nums" style={{ color: ACC }}>€ 8.793,82</span>
                   </div>
                 </div>
               </div>
@@ -600,7 +598,7 @@ function Racconto() {
 
         {/* barra di avanzamento */}
         <div className="absolute left-0 right-0 bottom-0 h-[3px]" style={{ background: C.bordo }}>
-          <div className="h-full" style={{ width: `${p * 100}%`, background: GRAD }} />
+          <div className="h-full" style={{ width: `${p * 100}%`, background: ACC }} />
         </div>
       </div>
     </section>
@@ -638,9 +636,9 @@ function ProvaTu() {
     <section id="prova" className="relative py-20 md:py-28" style={{ background: L.sfondo }}>
       <div className="max-w-6xl mx-auto px-5 md:px-8">
         <Compare>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: C.viola }}>Adesso tocca a te</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: ACC }}>Adesso tocca a te</p>
           <h2 className="font-display font-bold text-4xl md:text-6xl mt-3 leading-[1.05]" style={{ color: L.testo }}>
-            Provalo qui, <span className="sd-serif italic font-normal" style={{ backgroundImage: GRAD, WebkitBackgroundClip: 'text', color: 'transparent' }}>senza iscriverti.</span>
+            Provalo qui, <span style={{ color: ACC }}>senza iscriverti.</span>
           </h2>
         </Compare>
 
@@ -654,8 +652,8 @@ function ProvaTu() {
                     key={m.id}
                     type="button"
                     onClick={() => scegli(m)}
-                    className="px-4 py-2.5 rounded-xl text-sm font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
-                    style={m.id === modello.id ? { background: GRAD, color: '#fff' } : { border: `1px solid ${L.bordo}`, color: L.testo }}
+                    className="px-4 py-2.5 rounded-xl text-sm font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                    style={m.id === modello.id ? { background: ACC, color: '#fff' } : { border: `1px solid ${L.bordo}`, color: L.testo }}
                   >
                     {m.nome}
                   </button>
@@ -665,11 +663,11 @@ function ProvaTu() {
             <div className="grid grid-cols-2 gap-3">
               <label className="block">
                 <span className="text-sm font-semibold" style={{ color: L.tenue }}>Larghezza (mm)</span>
-                <input inputMode="numeric" value={w} onChange={(e) => setW(e.target.value.replace(/\D/g, ''))} className={`${campo} mt-1.5 focus:ring-violet-500`} style={stileCampo} />
+                <input inputMode="numeric" value={w} onChange={(e) => setW(e.target.value.replace(/\D/g, ''))} className={`${campo} mt-1.5 focus:ring-blue-500`} style={stileCampo} />
               </label>
               <label className="block">
                 <span className="text-sm font-semibold" style={{ color: L.tenue }}>Altezza (mm)</span>
-                <input inputMode="numeric" value={h} onChange={(e) => setH(e.target.value.replace(/\D/g, ''))} className={`${campo} mt-1.5 focus:ring-violet-500`} style={stileCampo} />
+                <input inputMode="numeric" value={h} onChange={(e) => setH(e.target.value.replace(/\D/g, ''))} className={`${campo} mt-1.5 focus:ring-blue-500`} style={stileCampo} />
               </label>
             </div>
             <div>
@@ -682,15 +680,15 @@ function ProvaTu() {
                     onClick={() => setColore(nome)}
                     aria-label={nome}
                     title={nome}
-                    className="w-11 h-11 rounded-xl transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
-                    style={{ background: hex, border: colore === nome ? `3px solid ${C.viola}` : `1px solid ${L.bordo}`, transform: colore === nome ? 'scale(1.08)' : 'none' }}
+                    className="w-11 h-11 rounded-xl transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                    style={{ background: hex, border: colore === nome ? `3px solid ${ACC}` : `1px solid ${L.bordo}`, transform: colore === nome ? 'scale(1.08)' : 'none' }}
                   />
                 ))}
               </div>
             </div>
             <label className="block max-w-[220px]">
               <span className="text-sm font-semibold" style={{ color: L.tenue }}>Il tuo prezzo al m²</span>
-              <input inputMode="decimal" value={listino} onChange={(e) => setListino(e.target.value.replace(/[^\d]/g, ''))} className={`${campo} mt-1.5 focus:ring-violet-500`} style={stileCampo} />
+              <input inputMode="decimal" value={listino} onChange={(e) => setListino(e.target.value.replace(/[^\d]/g, ''))} className={`${campo} mt-1.5 focus:ring-blue-500`} style={stileCampo} />
             </label>
           </Compare>
 
@@ -715,37 +713,13 @@ function ProvaTu() {
         </div>
 
         <Compare className="mt-10 flex flex-col sm:flex-row gap-3">
-          <Link to="/preventivi" className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-4 font-semibold text-white" style={{ background: GRAD }}>
+          <Link to="/preventivi" className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-4 font-semibold text-white" style={{ background: ACC }}>
             Continua nel configuratore completo <ArrowRight size={18} />
           </Link>
           <Link to="/login?mode=signup" className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-4 font-semibold" style={{ border: `1px solid ${L.bordo}`, color: L.testo }}>
             Crea il tuo account
           </Link>
         </Compare>
-      </div>
-    </section>
-  );
-}
-
-// ---------- Frase che si accende parola per parola ----------
-function FraseAccesa({ testo }) {
-  const ref = useRef(null);
-  const p = useProgresso(ref, 1.8);
-  const parole = useMemo(() => testo.split(' '), [testo]);
-  return (
-    <section ref={ref} className="relative" style={{ height: '180vh' }}>
-      <div className="sticky top-0 h-screen flex items-center">
-        <p className="max-w-5xl mx-auto px-5 md:px-8 font-display font-bold text-3xl md:text-6xl leading-[1.12]">
-          {parole.map((pa, i) => {
-            const soglia = i / parole.length;
-            const acceso = clamp01((p * 1.25 - soglia) * parole.length / 3);
-            return (
-              <span key={i} style={{ color: C.testo, opacity: 0.16 + acceso * 0.84, transition: 'opacity .15s' }}>
-                {pa}{' '}
-              </span>
-            );
-          })}
-        </p>
       </div>
     </section>
   );
@@ -767,12 +741,11 @@ export default function LandingNuova({ anteprima = false }) {
     <main className="min-h-screen font-sans antialiased" style={{ background: C.notte, color: C.testo }}>
       <SEOManager title="Software Preventivi per Serramentisti" path="/" />
       <Helmet>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" />
         {anteprima && <meta name="robots" content="noindex, nofollow" />}
       </Helmet>
       <style>{`
-        .sd-serif { font-family: 'Instrument Serif', Georgia, serif; }
+        .sd-btn { transition: background-color .2s, transform .2s; }
+        .sd-btn:hover { background-color: #2A45C4 !important; transform: translateY(-1px); }
         .sd-compare { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
         .sd-visto { opacity: 1; transform: none; }
         /* zoom e non transform: scale, perche' Safari ingrandisce l'immagine
@@ -783,30 +756,16 @@ export default function LandingNuova({ anteprima = false }) {
           .sd-finestra-grande { zoom: 2.6; }
           .sd-finestra-prova { zoom: 1.45; }
         }
-        @keyframes sd-respiro { 0%,100% { transform: translate(0,0); } 50% { transform: translate(30px,-20px); } }
-        @keyframes sd-onda-k { from { box-shadow: 0 0 0 0 rgba(139,92,246,0.55); } to { box-shadow: 0 0 0 14px rgba(139,92,246,0); } }
+        @keyframes sd-onda-k { from { box-shadow: 0 0 0 0 rgba(52,84,224,0.45); } to { box-shadow: 0 0 0 14px rgba(52,84,224,0); } }
         .sd-onda { animation: sd-onda-k .5s ease-out forwards; }
         @keyframes sd-blink { 50% { opacity: 0; } }
         .sd-cursore { animation: sd-blink .7s steps(1) infinite; }
-        @keyframes sd-gall { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-        .sd-galleggia { animation: sd-gall 5s ease-in-out infinite; }
-        .sd-galleggia-2 { animation: sd-gall 6.5s ease-in-out infinite reverse; }
-        @keyframes sd-traccia-k { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-        .sd-traccia > * { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sd-traccia-k 2.6s cubic-bezier(.6,.1,.2,1) forwards; }
-        .sd-traccia > *:nth-child(2) { animation-delay: .5s; } .sd-traccia > *:nth-child(3) { animation-delay: .7s; }
-        .sd-traccia > *:nth-child(4) { animation-delay: 1.2s; } .sd-traccia > *:nth-child(5) { animation-delay: 1.3s; }
-        .sd-traccia > *:nth-child(6) { animation-delay: 1.8s; } .sd-traccia > *:nth-child(7) { animation-delay: 1.9s; }
-        .sd-traccia > *:nth-child(8) { animation-delay: .9s; } .sd-traccia > *:nth-child(9) { animation-delay: 1.4s; }
-        @keyframes sd-appare { to { opacity: 1; } }
-        .sd-quote-testo { opacity: 0; animation: sd-appare 1s ease 2.4s forwards; }
         @media (prefers-reduced-motion: reduce) {
           .sd-compare { opacity: 1; transform: none; transition: none; }
-          .sd-anim { animation: none !important; }
-          .sd-traccia > *, .sd-quote-testo, .sd-galleggia, .sd-galleggia-2, .sd-cursore, .sd-onda { animation: none !important; stroke-dashoffset: 0; opacity: 1; }
+          .sd-cursore, .sd-onda { animation: none !important; }
+          .sd-btn { transition: none; }
         }
       `}</style>
-      <StileEffetti />
-      <LuciDiScena />
 
       {/* NAV */}
       <nav className="fixed top-0 inset-x-0 z-50 backdrop-blur-md" style={{ background: 'rgba(15,24,56,0.95)', borderBottom: `1px solid ${C.bordo}` }}>
@@ -819,17 +778,14 @@ export default function LandingNuova({ anteprima = false }) {
             <a href="#prezzi" className="hidden md:inline text-sm" style={{ color: C.tenue }}>Prezzi</a>
             <Link to="/guida" className="hidden md:inline text-sm" style={{ color: C.tenue }}>Guide</Link>
             <Link to="/login" className="text-sm px-2" style={{ color: C.tenue }}>Accedi</Link>
-            <Link to="/preventivi" className="sd-luce text-sm font-semibold px-4 py-2 rounded-lg text-white" style={{ background: GRAD }}>Provalo</Link>
+            <Link to="/preventivi" className="sd-btn text-sm font-semibold px-4 py-2 rounded-lg text-white" style={{ background: ACC }}>Provalo</Link>
           </div>
         </div>
       </nav>
 
       {/* HERO */}
-      <header className="relative min-h-screen flex items-center overflow-hidden" style={{ background: SCURO }}>
-        <div className="sd-anim absolute rounded-full blur-3xl" style={{ width: 720, height: 720, left: '-12%', top: '-10%', background: 'radial-gradient(circle, rgba(59,130,246,0.25), transparent 65%)', animation: 'sd-respiro 14s ease-in-out infinite' }} />
-        <div className="sd-anim absolute rounded-full blur-3xl" style={{ width: 760, height: 760, right: '-15%', bottom: '-20%', background: 'radial-gradient(circle, rgba(139,92,246,0.22), transparent 65%)', animation: 'sd-respiro 18s ease-in-out infinite reverse' }} />
+      <header className="relative min-h-screen flex items-center overflow-hidden" style={{ background: C.notte }}>
         <DisegnoTecnico />
-        <Spazio />
         <div className="relative max-w-6xl mx-auto px-5 md:px-8 pt-24 pb-16 w-full grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] gap-12 lg:gap-6 items-center">
           <div>
           <Compare>
@@ -837,8 +793,8 @@ export default function LandingNuova({ anteprima = false }) {
           </Compare>
           <Compare ritardo={100}>
             <h1 className="font-display font-bold text-[3.2rem] leading-[0.98] md:text-[5.6rem] lg:text-[6rem] mt-5 tracking-tight">
-              <span className="sd-flip" style={{ animationDelay: '.15s' }}>Il preventivo,</span><br />
-              <span className="sd-flip sd-serif italic font-normal" style={{ animationDelay: '.45s', backgroundImage: GRAD, WebkitBackgroundClip: 'text', color: 'transparent', paddingRight: '.08em' }}>in due minuti.</span>
+              Il preventivo,<br />
+              <span style={{ color: ACC_CHIARO }}>in due minuti.</span>
             </h1>
           </Compare>
           <Compare ritardo={220}>
@@ -847,7 +803,7 @@ export default function LandingNuova({ anteprima = false }) {
             </p>
           </Compare>
           <Compare ritardo={320} className="mt-9 flex flex-col sm:flex-row gap-3">
-            <Link to="/preventivi" className="sd-luce inline-flex items-center justify-center gap-2 rounded-xl px-7 py-4 font-semibold text-white" style={{ background: GRAD, boxShadow: '0 16px 40px rgba(99,102,241,0.35)' }}>
+            <Link to="/preventivi" className="sd-btn inline-flex items-center justify-center gap-2 rounded-xl px-7 py-4 font-semibold text-white" style={{ background: ACC }}>
               Prova il configuratore <ArrowRight size={18} />
             </Link>
             <a href="#come-funziona" className="inline-flex items-center justify-center gap-2 rounded-xl px-7 py-4 font-semibold" style={{ border: `1px solid ${C.bordo}`, color: C.testo }}>
@@ -857,17 +813,13 @@ export default function LandingNuova({ anteprima = false }) {
           <p className="text-sm mt-6" style={{ color: C.tenue }}>Il configuratore si usa senza iscriversi · funziona nel browser, anche dal telefono</p>
           </div>
           <Compare ritardo={250}>
-            <Tilt max={8} riflesso={false}>
-              <Telefono />
-            </Tilt>
+            <Telefono />
           </Compare>
         </div>
         <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-[11px] uppercase tracking-[0.3em]" style={{ color: C.tenue }}>Scorri</div>
       </header>
 
       <Racconto />
-
-      <FraseAccesa testo="Il cliente vuole il preventivo oggi. Tu lo prepari in due minuti, anche dal cantiere." />
 
       <ProvaTu />
 
@@ -876,19 +828,19 @@ export default function LandingNuova({ anteprima = false }) {
         <div className="max-w-6xl mx-auto px-5 md:px-8">
           <Compare>
             <h2 className="font-display font-bold text-4xl md:text-5xl leading-tight max-w-3xl">
-              Tutto quello che serve <span className="sd-serif italic font-normal" style={{ color: C.viola }}>al preventivo.</span>
+              Tutto quello che serve <span style={{ color: ACC }}>al preventivo.</span>
             </h2>
           </Compare>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-12">
             {PUNTI.map(({ icon: Icona, titolo, testo }, i) => (
               <Compare key={titolo} ritardo={(i % 3) * 90}>
-                <Tilt profondo max={10} className="h-full rounded-2xl p-6" style={{ background: L.carta, border: `1px solid ${L.bordo}`, boxShadow: '0 10px 30px rgba(15,24,56,0.05)' }}>
-                  <div className="sd-salta w-11 h-11 rounded-xl flex items-center justify-center text-white" style={{ background: GRAD, boxShadow: '0 10px 24px rgba(99,102,241,0.35)' }}>
+                <div className="h-full rounded-2xl p-6" style={{ background: L.carta, border: `1px solid ${L.bordo}` }}>
+                  <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: '#EAEEFC', color: ACC }}>
                     <Icona size={20} />
                   </div>
-                  <h3 className="sd-salta-poco font-display font-bold text-xl mt-5">{titolo}</h3>
+                  <h3 className="font-display font-bold text-xl mt-5">{titolo}</h3>
                   <p className="mt-2 leading-relaxed" style={{ color: L.tenue }}>{testo}</p>
-                </Tilt>
+                </div>
               </Compare>
             ))}
           </div>
@@ -912,7 +864,7 @@ export default function LandingNuova({ anteprima = false }) {
                   type="button"
                   onClick={() => setIsAnnual(v)}
                   className="px-5 py-2 text-sm font-semibold rounded-lg transition-colors"
-                  style={isAnnual === v ? { background: GRAD, color: '#fff' } : { color: L.tenue }}
+                  style={isAnnual === v ? { background: ACC, color: '#fff' } : { color: L.tenue }}
                 >
                   {l}
                 </button>
@@ -922,10 +874,9 @@ export default function LandingNuova({ anteprima = false }) {
           <div className="grid gap-5 max-w-md mx-auto mt-10">
             {PLANS.map((plan, i) => (
               <Compare key={plan.name} ritardo={i * 100}>
-                <Tilt max={5} className={`h-full ${i === PLANS.length - 1 ? 'sd-aura' : ''}`}>
-                <div className="relative h-full rounded-2xl p-8 flex flex-col" style={{ background: i === PLANS.length - 1 ? '#FBFAFF' : L.sfondo, border: `1px solid ${i === PLANS.length - 1 ? C.viola : L.bordo}` }}>
+                <div className="relative h-full rounded-2xl p-8 flex flex-col" style={{ background: L.sfondo, border: `2px solid ${ACC}` }}>
                   {plan.badge && (
-                    <div className="absolute -top-3 left-8 text-white text-xs font-semibold px-3 py-1 rounded-full" style={{ background: GRAD }}>{plan.badge}</div>
+                    <div className="absolute -top-3 left-8 text-white text-xs font-semibold px-3 py-1 rounded-full" style={{ background: ACC }}>{plan.badge}</div>
                   )}
                   <h3 className="font-display font-bold text-2xl">{plan.name}</h3>
                   <p className="text-sm mt-1 mb-6" style={{ color: L.tenue }}>{plan.description}</p>
@@ -936,16 +887,15 @@ export default function LandingNuova({ anteprima = false }) {
                   <ul className="space-y-3 mb-8 flex-1">
                     {plan.features.map((f) => (
                       <li key={f.text} className="flex items-start gap-3 text-sm">
-                        {f.included ? <Check size={18} className="shrink-0" style={{ color: C.viola }} /> : <X size={18} className="shrink-0" style={{ color: L.bordo }} />}
+                        {f.included ? <Check size={18} className="shrink-0" style={{ color: ACC }} /> : <X size={18} className="shrink-0" style={{ color: L.bordo }} />}
                         <span style={{ color: f.included ? L.testo : L.tenue }}>{f.text}</span>
                       </li>
                     ))}
                   </ul>
-                  <Link to="/login?mode=signup" className="w-full text-center font-semibold py-3.5 rounded-xl text-white" style={i === PLANS.length - 1 ? { background: GRAD } : { background: L.testo }}>
+                  <Link to="/login?mode=signup" className="sd-btn w-full text-center font-semibold py-3.5 rounded-xl text-white" style={{ background: ACC }}>
                     Inizia subito
                   </Link>
                 </div>
-                </Tilt>
               </Compare>
             ))}
           </div>
@@ -953,15 +903,13 @@ export default function LandingNuova({ anteprima = false }) {
       </section>
 
       {/* CHIUSURA */}
-      <section className="relative overflow-hidden py-24 md:py-32" style={{ background: SCURO }}>
-        <div className="absolute rounded-full blur-3xl left-1/2 -translate-x-1/2 top-0" style={{ width: 900, height: 600, background: 'radial-gradient(circle, rgba(139,92,246,0.25), transparent 65%)' }} />
+      <section className="relative overflow-hidden py-24 md:py-32" style={{ background: C.notte }}>
         <Compare className="relative text-center max-w-3xl mx-auto px-5">
-          <Finestra3D />
           <h2 className="font-display font-bold text-4xl md:text-6xl leading-[1.05]">
-            Il prossimo preventivo, <span className="sd-serif italic font-normal" style={{ backgroundImage: GRAD, WebkitBackgroundClip: 'text', color: 'transparent' }}>fallo qui.</span>
+            Il prossimo preventivo, <span style={{ color: ACC_CHIARO }}>fallo qui.</span>
           </h2>
           <div className="mt-10 flex flex-col sm:flex-row gap-3 justify-center">
-            <Link to="/preventivi" className="sd-luce inline-flex items-center justify-center gap-2 rounded-xl px-8 py-4 font-semibold text-white" style={{ background: GRAD }}>
+            <Link to="/preventivi" className="sd-btn inline-flex items-center justify-center gap-2 rounded-xl px-8 py-4 font-semibold text-white" style={{ background: ACC }}>
               Prova il configuratore <ArrowRight size={18} />
             </Link>
             <a href="mailto:info@serradesk.it" className="inline-flex items-center justify-center rounded-xl px-8 py-4 font-semibold" style={{ border: `1px solid ${C.bordo}`, color: C.testo }}>
@@ -981,7 +929,7 @@ export default function LandingNuova({ anteprima = false }) {
             <Link to="/guida">Guide</Link>
             <Link to="/guida/modello-preventivo-infissi-gratis">Modello preventivo gratis</Link>
             <Link to="/termini">Termini di Servizio</Link>
-            <Link to="/privacy">Privacy Policy</Link>
+            <Link to="/privacy">Privacy e cookie</Link>
             <Link to="/login">Accedi</Link>
             <a href="mailto:info@serradesk.it">Supporto</a>
           </div>
