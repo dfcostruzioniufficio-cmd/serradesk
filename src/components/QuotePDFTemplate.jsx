@@ -547,7 +547,17 @@ export default function QuotePDFTemplate({ quoteData, userSettings, userEmail, i
                   <span className="font-bold text-slate-800 text-[10px] leading-tight break-words pr-2">{item.colInt || item.colorName || item.colore}</span>
                 </div>
               )}
-              
+
+              {/* Il colore degli accessori si sceglieva nel modulo ma nel PDF
+                  finiva solo nel disegno, dove "Argento" e' lo stesso grigio
+                  del campo vuoto: il cliente non lo leggeva da nessuna parte. */}
+              {String(item.accessori || '').trim() && (
+                <div className="flex flex-col bg-slate-50 rounded-md px-2 py-1.5 border border-slate-100">
+                  <span className="text-indigo-400/80 font-bold uppercase tracking-wider text-[6px] mb-[2px]">Accessori</span>
+                  <span className="font-bold text-slate-800 text-[10px] leading-tight break-words pr-2">{String(item.accessori).trim()}</span>
+                </div>
+              )}
+
               {item.vetro && (
                 <div className="flex flex-col bg-slate-50 rounded-md px-2 py-1.5 border border-slate-100">
                   <span className="text-indigo-400/80 font-bold uppercase tracking-wider text-[6px] mb-[2px]">Vetro</span>
