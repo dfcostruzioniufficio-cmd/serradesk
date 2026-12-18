@@ -90,13 +90,39 @@ const mm = (n) => Math.round(n).toLocaleString('it-IT');
 // ferma li' finche' l'animazione non arriva alla fine, poi riparte da solo.
 // Prima la sezione se ne andava a meta' racconto. Verso l'alto non si blocca
 // mai: chi torna indietro torna indietro subito.
+//
+// Chi clicca un tasto (Prezzi, Come funziona...) invece va dritto dove ha
+// chiesto: durante il salto niente blocco e l'animazione segue subito lo
+// scorrimento, e la pagina salta subito li'. Il titolare a dicembre 2026: "se clicco prezzi andra' sui
+// prezzi e basta".
 function useProgresso(ref, durataMinima = 4) {
   const [p, setP] = useState(0);
   useEffect(() => {
     const riduci = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let raf = 0, obiettivo = 0, attuale = 0, prima = 0;
     let fermo = false, yFine = 0, toccoY = 0;
+    let salto = false, timerSalto = 0;
     const FINITO = 0.995;
+
+    const fineSalto = (ms) => {
+      clearTimeout(timerSalto);
+      timerSalto = setTimeout(() => { salto = false; }, ms);
+    };
+    const clic = (e) => {
+      const a = e.target.closest?.('a[href^="#"]');
+      if (!a) return;
+      const meta = document.getElementById(a.getAttribute('href').slice(1));
+      salto = true;
+      fermo = false;
+      fineSalto(400);
+      if (!meta) return;
+      // Salto secco: lo scorrimento morbido attraversava tutto il racconto
+      // (piu' di due secondi) prima di arrivare.
+      e.preventDefault();
+      meta.scrollIntoView({ behavior: 'instant', block: 'start' });
+      history.replaceState(null, '', a.getAttribute('href'));
+    };
+    const finito = () => { if (salto) fineSalto(100); };
 
     const blocca = (e) => {
       if (!fermo) return;
@@ -124,7 +150,7 @@ function useProgresso(ref, durataMinima = 4) {
       if (corsa <= 0) { obiettivo = 0; return; }
       const grezzo = -r.top / corsa;
       obiettivo = clamp01(grezzo);
-      if (!riduci && grezzo >= 1 && attuale < FINITO && !fermo && r.bottom > -window.innerHeight) {
+      if (!riduci && !salto && grezzo >= 1 && attuale < FINITO && !fermo && r.bottom > -window.innerHeight) {
         ferma(window.scrollY + r.top + corsa);
       } else if (fermo && window.scrollY > yFine) {
         window.scrollTo({ top: yFine, behavior: 'instant' });
@@ -134,7 +160,7 @@ function useProgresso(ref, durataMinima = 4) {
       const dt = prima ? Math.min(0.05, (ora - prima) / 1000) : 1 / 60;
       prima = ora;
       const diff = obiettivo - attuale;
-      if (riduci || Math.abs(diff) < 0.0005) {
+      if (riduci || salto || Math.abs(diff) < 0.0005) {
         attuale = obiettivo;
       } else {
         const morbido = diff * (1 - Math.exp(-dt * 9));
@@ -156,7 +182,12 @@ function useProgresso(ref, durataMinima = 4) {
     window.addEventListener('touchmove', blocca, { passive: false });
     window.addEventListener('touchstart', tocco, { passive: true });
     window.addEventListener('keydown', blocca);
+    document.addEventListener('click', clic, true);
+    window.addEventListener('scrollend', finito);
     return () => {
+      document.removeEventListener('click', clic, true);
+      window.removeEventListener('scrollend', finito);
+      clearTimeout(timerSalto);
       window.removeEventListener('scroll', pianifica);
       window.removeEventListener('resize', pianifica);
       window.removeEventListener('wheel', blocca);
