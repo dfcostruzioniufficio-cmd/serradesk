@@ -239,7 +239,7 @@ export default function PreventiviPage() {
             description3: 'Profilo Premium 76mm',
             antaRibalta: true,
             handlePosition: 'Destra',
-            accessori: 'silver',
+            accessori: 'Argento',
             paneConfigs: [
               { type: 'glass', handleEdge: 'right' },
               { type: 'glass', handleEdge: 'left' }
@@ -248,7 +248,7 @@ export default function PreventiviPage() {
               itemType: 'window',
               apertura: 'Battente', numAnte: 2, width: 1200, height: 1400, quantity: 4, unitPrice: 450,
               frameColor: '#8B5A2B', colorName: 'Noce Scuro', vetro: '4/16/4 Basso Emissivo',
-              antaRibalta: true, handlePosition: 'Destra', accessoriColore: 'silver'
+              antaRibalta: true, handlePosition: 'Destra', accessoriColore: 'Argento'
             }
           },
           {
