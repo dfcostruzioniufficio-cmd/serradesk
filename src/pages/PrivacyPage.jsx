@@ -52,7 +52,8 @@ export default function PrivacyPage() {
           <h2 className={H2}>4. I dati dei clienti dell'Utente</h2>
           <p>
             Per i dati che l'Utente (il serramentista) inserisce nella Piattaforma sui <em>propri</em> clienti finali (nomi, indirizzi,
-            telefoni nella Rubrica e nei Preventivi) e per le richieste che i clienti finali inviano dal preventivatore pubblicato sul sito
+            telefoni nella Rubrica e nei Preventivi), per il nome e la data che il cliente finale lascia quando accetta un preventivo
+            dal link ricevuto, e per le richieste che i clienti finali inviano dal preventivatore pubblicato sul sito
             dell'Utente, <strong>l'Utente è Titolare del Trattamento</strong>. SerraDesk agisce solo come <strong>Responsabile del Trattamento</strong>
             (art. 28 GDPR): conserva quei dati per conto dell'Utente, secondo le sue istruzioni, e non li usa per alcuno scopo proprio.
             Le condizioni di questo incarico sono nei <Link to="/termini" className="text-blue-600 hover:underline">Termini di Servizio</Link>.

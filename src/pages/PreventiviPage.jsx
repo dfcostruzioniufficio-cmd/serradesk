@@ -421,18 +421,25 @@ export default function PreventiviPage() {
     // Gli acconti si registrano dall'archivio, magari mentre questo
     // preventivo e' aperto qui: si rileggono dal database al momento del
     // salvataggio, invece di fidarsi della copia presa all'apertura.
+    // Lo stesso per lo stato: il cliente puo' aver accettato dal suo link
+    // mentre il preventivo era aperto, e salvando tornerebbe "Inviato".
     let altriDati = { ...p.altriDatiMeta };
+    let stato = p.editingOrderStato || 'Bozza';
     if (p.editingOrderId) {
-      const { data: salvato } = await supabase.from('ordini').select('items').eq('id', p.editingOrderId).maybeSingle();
+      const { data: salvato } = await supabase.from('ordini').select('items, stato').eq('id', p.editingOrderId).maybeSingle();
       const metaSalvato = (salvato?.items || []).find(i => i?.type === 'metadata');
       if (metaSalvato && 'pagamenti' in metaSalvato) altriDati.pagamenti = metaSalvato.pagamenti;
+      if (salvato?.stato) {
+        stato = salvato.stato;
+        p.setEditingOrderStato(stato);
+      }
     }
 
     const orderPayload = {
       user_id: user.id,
       cliente: p.clientName || 'Cliente non specificato',
       totale: p.totalePreventivo,
-      stato: p.editingOrderStato || 'Bozza',
+      stato,
       items: [...p.items, { ...altriDati, type: 'metadata', discount: p.sconto, iva: Number(p.iva), clientData: p.clientData, note: p.note, riferimento: p.riferimento }]
     };
 

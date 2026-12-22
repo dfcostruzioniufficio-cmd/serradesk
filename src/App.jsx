@@ -27,6 +27,7 @@ const ArticlePage = lazy(caricaPagina(() => import('./pages/ArticlePage')));
 const TerminiPage = lazy(caricaPagina(() => import('./pages/TerminiPage')));
 const PrivacyPage = lazy(caricaPagina(() => import('./pages/PrivacyPage')));
 const OnboardingPage = lazy(caricaPagina(() => import('./pages/OnboardingPage')));
+const PreventivoClientePage = lazy(caricaPagina(() => import('./pages/PreventivoClientePage')));
 const WidgetWebPage = lazy(caricaPagina(() => import('./pages/WidgetWebPage')));
 
 import AppShell from './components/AppShell';
@@ -116,6 +117,8 @@ function App() {
           <Route path="/termini" element={<TerminiPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/preventivatore/:userId" element={<WidgetWebPage />} />
+          {/* Il preventivo che il cliente apre dal link, senza account */}
+          <Route path="/p/:token" element={<PreventivoClientePage />} />
 
           {/* Autenticazione */}
           <Route path="/login" element={!session ? <LoginPage /> : <Navigate to="/preventivi" />} />
@@ -150,7 +153,8 @@ function App() {
         </Routes>
         </Suspense>
         <Toaster />
-        <Analytics />
+        {/* L'indirizzo del preventivo e' segreto: non va nelle statistiche. */}
+        <Analytics beforeSend={(e) => (/\/p\//.test(e.url) ? null : e)} />
       </Router>
     </UserProvider>
   );

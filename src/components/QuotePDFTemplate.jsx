@@ -7,6 +7,7 @@ import BlindataPreview from './BlindataPreview';
 import PulsarPreviewPage from './preventivi/PulsarPreviewPage';
 import { calculateItemMq, riepilogoPerTipo } from '../hooks/usePricingEngine';
 import { isClientePuntoAlluminio } from '../lib/personalizzazioni';
+import { titoloArticolo, sottotitoloArticolo } from '../lib/titoliArticolo';
 
 export default function QuotePDFTemplate({ quoteData, userSettings, userEmail, isExporting, includeRecap }) {
   const {
@@ -27,8 +28,12 @@ export default function QuotePDFTemplate({ quoteData, userSettings, userEmail, i
     totaleIva,
     totalePreventivo,
     // Solo imponibile: niente riga IVA, il totale e' l'imponibile scontato.
-    ivaNascosta = false
+    ivaNascosta = false,
+    // Il link del cliente riapre un preventivo mandato giorni prima: la data
+    // resta quella dell'invio. Senza, e' quella di oggi.
+    dataEmissione
   } = quoteData;
+  const dataDocumento = (dataEmissione ? new Date(dataEmissione) : new Date()).toLocaleDateString('it-IT');
 
   const actualItems = items || [];
   // Il riferimento distingue piu' preventivi allo stesso cliente (es. due
@@ -50,20 +55,6 @@ export default function QuotePDFTemplate({ quoteData, userSettings, userEmail, i
     phone: clientPhone,
     email: clientEmail
   };
-
-  // Titolo e sottotitolo come vanno letti dal cliente. Si ripuliscono qui, al
-  // momento di stampare, cosi' si correggono anche i preventivi gia' salvati:
-  // il cassonetto non ha ante, e "Profilo Personalizzato" non dice niente.
-  const titoloArticolo = (item) => {
-    let t = item.description2 || `${item.apertura || ''} ${item.numAnte ? item.numAnte + ' Ante' : ''}`.trim();
-    // Gli articoli salvati prima avevano "BATTENTE 5 ANTE: ANTE 2, 3 E 4
-    // FISSE; ...": il prefisso ripeteva quello che l'elenco gia' dice.
-    t = t.replace(/^.*?\d+ ANT[AE]: (?=ANT[AE] \d)/, '');
-    return item.apertura === 'Cassonetto' ? t.replace(/\s+\d+\s+ANT[AE]\b/i, '') : t;
-  };
-  const sottotitoloArticolo = (text) => String(text || '')
-    .replace(/\s*-\s*Profilo Personalizzato$/i, '')
-    .replace(/^Profilo Personalizzato$/i, '');
 
   const formatCurrency = (value) => {
     return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(value);
@@ -710,7 +701,7 @@ export default function QuotePDFTemplate({ quoteData, userSettings, userEmail, i
           <p>Documento: <span className="font-bold text-gray-900">Riepilogo Preventivo</span></p>
           {rigaNumero}
           {rigaRiferimento}
-          <p>Data: <span className="font-bold text-gray-900">{new Date().toLocaleDateString('it-IT')}</span></p>
+          <p>Data: <span className="font-bold text-gray-900">{dataDocumento}</span></p>
         </div>
       </div>
     </div>
@@ -916,7 +907,7 @@ export default function QuotePDFTemplate({ quoteData, userSettings, userEmail, i
               <p>Documento: <span className="font-bold text-gray-900">Preventivo Commerciale</span></p>
               {rigaNumero}
               {rigaRiferimento}
-              <p>Data: <span className="font-bold text-gray-900">{new Date().toLocaleDateString('it-IT')}</span></p>
+              <p>Data: <span className="font-bold text-gray-900">{dataDocumento}</span></p>
             </div>
           </div>
         </div>
@@ -1112,7 +1103,7 @@ export default function QuotePDFTemplate({ quoteData, userSettings, userEmail, i
                     <p>Documento: <span className="font-bold text-gray-900">Preventivo Commerciale</span></p>
                     {rigaNumero}
                     {rigaRiferimento}
-                    <p>Data: <span className="font-bold text-gray-900">{new Date().toLocaleDateString('it-IT')}</span></p>
+                    <p>Data: <span className="font-bold text-gray-900">{dataDocumento}</span></p>
                   </div>
                 </div>
               </div>

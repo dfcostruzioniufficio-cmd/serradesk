@@ -290,6 +290,24 @@ logger.error = (msg, options) => {
 	loggerError(msg, options);
 }
 
+// Il link del preventivo (/p/...) lo apre il cliente del serramentista, spesso
+// da WhatsApp, che nell'anteprima mostra titolo e descrizione della pagina:
+// con quelli normali leggerebbe la presentazione di SerraDesk. Stessa pagina,
+// altra intestazione, e mai nei motori di ricerca (vedi vercel.json).
+const paginaDelPreventivo = {
+	name: 'pagina-del-preventivo',
+	apply: 'build',
+	enforce: 'post',
+	generateBundle(_, bundle) {
+		const index = bundle['index.html'];
+		if (!index) return;
+		const source = String(index.source)
+			.replace(/<title>[^<]*<\/title>/, '<title>Il tuo preventivo</title>')
+			.replace(/<meta name="description"[^>]*>/, '<meta name="description" content="Apri per vedere il preventivo dei tuoi serramenti." /><meta property="og:title" content="Il tuo preventivo" /><meta property="og:description" content="Apri per vedere il preventivo dei tuoi serramenti." /><meta name="robots" content="noindex, nofollow" />');
+		this.emitFile({ type: 'asset', fileName: 'preventivo.html', source });
+	},
+};
+
 export default defineConfig({
 	optimizeDeps: {
 		include: allDeps,
@@ -329,7 +347,7 @@ export default defineConfig({
 				// index.html fuori dal precarico, se no la pagina viene servita
 				// da li' - prima ancora della regola di rete qui sotto - e si
 				// torna a consegnare la versione vecchia dopo ogni deploy.
-				globIgnores: ['**/index.html'],
+				globIgnores: ['**/index.html', '**/preventivo.html'],
 				directoryIndex: null,
 				maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
 				cleanupOutdatedCaches: true,
@@ -367,7 +385,8 @@ export default defineConfig({
 				navigateFallback: null,
 			},
 		}),
-		addTransformIndexHtml
+		addTransformIndexHtml,
+		paginaDelPreventivo
 	],
 	server: {
 		port: 3000,

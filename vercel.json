@@ -43,6 +43,19 @@
       ]
     },
     {
+      "source": "/p/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
       "source": "/sw.js",
       "headers": [
         {
@@ -71,6 +84,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/p/(.*)",
+      "destination": "/preventivo.html"
+    },
     {
       "source": "/((?!assets/|api/).*)",
       "destination": "/index.html"

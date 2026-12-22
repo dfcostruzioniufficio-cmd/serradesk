@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { Link, useNavigate } from 'react-router-dom';
-import { Trash2, ExternalLink, CheckCircle, Clock, Truck, FileText, Euro, MessageCircle, Search, MoreVertical, Send, PhoneCall, Download, Loader2 } from 'lucide-react';
+import { Trash2, ExternalLink, CheckCircle, Clock, Truck, FileText, Euro, MessageCircle, Search, MoreVertical, Send, PhoneCall, Download, Loader2, Link2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { supabase } from '../lib/supabaseClient';
 import { useUser } from '../contexts/UserContext';
 import QuotePDFTemplate from '../components/QuotePDFTemplate';
 import { esportaPdfPreventivo, nomeFilePdf } from '../lib/esportaPdfPreventivo';
-import { calculateQuoteSummary, ivaDelPreventivo } from '../hooks/usePricingEngine';
+import { preparaPreventivo } from '../lib/preventivoArchiviato';
+import LinkClienteDialog, { COLONNE_LINK, statoLink } from '../components/LinkClienteDialog';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '../components/ui/dropdown-menu';
 
@@ -50,48 +51,46 @@ export default function OrdiniPage() {
       toast.info('Non ho ancora i dati della tua azienda: ricarica la pagina e riprova.');
       return;
     }
-    const tutti = o.items || [];
-    // Le richieste arrivate dal sito hanno articoli in un altro formato, che
-    // il preventivatore converte quando le apre.
-    if (tutti.some(i => i?.type === 'item' || i?.type === 'note')) {
-      toast.info('Questa richiesta arriva dal sito: aprila una volta con "Riapri e modifica" e salvala, poi la scarichi anche da qui.');
+    const { avviso, quoteData, riferimento } = preparaPreventivo(o);
+    if (avviso) {
+      toast.info(avviso);
       return;
     }
-    const meta = tutti.find(i => i?.type === 'metadata') || {};
-    const articoli = tutti.filter(i => i && i.type !== 'metadata');
-    if (!articoli.length) {
-      toast.info('Questo preventivo non ha articoli.');
-      return;
-    }
-    const sconto = Number(meta.discount) || 0;
-    const iva = ivaDelPreventivo(meta, articoli, o.totale, 22);
-    const totali = calculateQuoteSummary(articoli, sconto, iva);
-    // Nessuno vede questo PDF prima che parta: se i conti rifatti non danno il
-    // totale che c'e' in archivio, meglio non stamparlo.
-    if (Math.abs(totali.totalePreventivo - (Number(o.totale) || 0)) > 0.01) {
-      toast.info('Questo preventivo va aperto e salvato di nuovo prima di scaricarlo da qui ("Riapri e modifica").');
-      return;
-    }
-    const cd = meta.clientData || {};
-    setOrdineInStampa({
-      filename: nomeFilePdf(o.cliente, meta.riferimento),
-      quoteData: {
-        clientName: o.cliente || 'Cliente non specificato',
-        clientAddress: cd.address,
-        clientVat: cd.vat,
-        clientPhone: cd.phone,
-        clientEmail: cd.email,
-        items: articoli,
-        note: meta.note || '',
-        riferimento: meta.riferimento || '',
-        numeroPreventivo: o.numero ? { numero: o.numero, anno: o.anno } : null,
-        sconto,
-        iva,
-        ...totali,
-        ivaNascosta: !!meta.ivaNascosta,
-      },
-    });
+    setOrdineInStampa({ filename: nomeFilePdf(o.cliente, riferimento), quoteData });
   };
+
+  // I link con "Accetto": per ogni preventivo conta l'ultimo creato.
+  const [links, setLinks] = useState({});
+  const [ordineDelLink, setOrdineDelLink] = useState(null);
+
+  const fetchLinks = async () => {
+    const { data, error } = await supabase.from('preventivi_link').select(COLONNE_LINK).order('creato_il', { ascending: true });
+    if (error) {
+      console.error('Errore caricamento link:', error);
+      return;
+    }
+    setLinks(Object.fromEntries((data || []).map(l => [l.ordine_id, l])));
+  };
+
+  const handleApriLink = (o) => {
+    if (needsPayment) {
+      toast.info('Serve un abbonamento attivo per creare il link.');
+      return;
+    }
+    if (settingsLoadFailed || !userSettings) {
+      toast.info('Non ho ancora i dati della tua azienda: ricarica la pagina e riprova.');
+      return;
+    }
+    setOrdineDelLink(o);
+  };
+
+  // Il cliente puo' accettare mentre questa pagina e' aperta in un'altra
+  // scheda: tornandoci sopra si rilegge, senza dover ricaricare.
+  useEffect(() => {
+    const torna = () => { if (document.visibilityState === 'visible') { fetchLinks(); fetchOrdini(); } };
+    document.addEventListener('visibilitychange', torna);
+    return () => document.removeEventListener('visibilitychange', torna);
+  }, []);
 
   useEffect(() => {
     if (!ordineInStampa) return;
@@ -123,6 +122,7 @@ export default function OrdiniPage() {
 
   useEffect(() => {
     fetchOrdini();
+    fetchLinks();
   }, []);
 
   const fetchOrdini = async () => {
@@ -330,6 +330,10 @@ export default function OrdiniPage() {
             // per qualche motivo esiste già uno storico (es. acconto anticipato).
             const showPagamenti = !isDraftStato || pagamenti.length > 0;
             const giorni = o.stato === 'Inviato' ? giorniDaInvio(o.inviato_at) : null;
+            const link = links[o.id];
+            const comeLink = statoLink(link);
+            // Il link serve finche' il preventivo non e' confermato.
+            const puoLink = isDraftStato || o.stato === 'Inviato';
 
             return (
               <div key={o.id} className="bg-white rounded-2xl border shadow-sm overflow-hidden">
@@ -359,6 +363,16 @@ export default function OrdiniPage() {
                         {o.numero ? <span className="font-semibold text-gray-600">n. {o.numero}/{o.anno} · </span> : null}{new Date(o.created_at).toLocaleDateString('it-IT')} · {displayItems.length} articoli · <b className="text-gray-700">€ {(Number(o.totale) || 0).toFixed(2)}</b>
                       </div>
 
+                      {comeLink === 'accettato' && (
+                        <p className="text-sm text-green-700 font-semibold mt-1 break-words">
+                          Accettato da {link.accettato_nome} il {new Date(link.accettato_il).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                          {Math.abs(Number(link.totale) - Number(o.totale || 0)) > 0.01 && <span className="text-amber-700"> · ha accettato € {Number(link.totale).toFixed(2)}, poi il preventivo è cambiato</span>}
+                        </p>
+                      )}
+                      {puoLink && comeLink === 'attivo' && <p className="text-sm text-gray-500 mt-1">Link attivo fino al {new Date(link.scade_il).toLocaleDateString('it-IT')}</p>}
+                      {puoLink && comeLink === 'modificato' && <p className="text-sm text-amber-700 mt-1">Preventivo cambiato: il link mandato al cliente non funziona più</p>}
+                      {puoLink && comeLink === 'scaduto' && <p className="text-sm text-amber-700 mt-1">Link scaduto</p>}
+
                       {showPagamenti && (
                         <div className="mt-3 flex items-center gap-4 text-xs flex-wrap">
                           <div className="bg-gray-50 px-3 py-1.5 rounded-md border flex items-center gap-2">
@@ -376,7 +390,12 @@ export default function OrdiniPage() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex flex-col-reverse items-end sm:flex-row sm:items-center gap-2 shrink-0">
+                      {puoLink && (
+                        <Button variant="outline" onClick={() => handleApriLink(o)} className="text-xs font-bold h-9">
+                          <Link2 size={14} className="mr-1.5" /> Link cliente
+                        </Button>
+                      )}
                       {isDraftStato && (
                         <Button onClick={() => updateStato(o.id, 'Inviato')} className="bg-[#1e3a5f] hover:bg-[#16293f] text-white text-xs font-bold h-9">
                           <Send size={14} className="mr-1.5" /> Segna come inviato
@@ -484,6 +503,17 @@ export default function OrdiniPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {ordineDelLink && (
+        <LinkClienteDialog
+          ordine={ordineDelLink}
+          link={links[ordineDelLink.id]}
+          userSettings={userSettings}
+          userEmail={session?.user?.email}
+          onChiudi={() => setOrdineDelLink(null)}
+          onCambiato={() => Promise.all([fetchLinks(), fetchOrdini()])}
+        />
       )}
 
       {ordineInStampa && (
