@@ -6,7 +6,7 @@ import { Button } from './ui/button';
 import { supabase } from '../lib/supabaseClient';
 import { copiaPerIlLink, preparaPreventivo } from '../lib/preventivoArchiviato';
 
-export const COLONNE_LINK = 'id, token, ordine_id, totale, creato_il, scade_il, spento_il, spento_perche, accettato_il, accettato_nome';
+export const COLONNE_LINK = 'id, token, ordine_id, totale, creato_il, scade_il, spento_il, spento_perche, accettato_il, accettato_nome, cambiato_dopo';
 
 /** A che punto e' il link di un preventivo. */
 export function statoLink(link) {

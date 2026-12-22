@@ -22,7 +22,9 @@ create table if not exists public.preventivi_link (
   spento_il timestamptz,
   spento_perche text check (spento_perche in ('mano', 'modifica', 'nuovo')),
   accettato_il timestamptz,
-  accettato_nome text
+  accettato_nome text,
+  -- Il preventivo e' stato modificato dopo il si' del cliente.
+  cambiato_dopo boolean not null default false
 );
 create index if not exists preventivi_link_ordine on public.preventivi_link (ordine_id);
 create index if not exists preventivi_link_utente on public.preventivi_link (user_id);
@@ -65,6 +67,9 @@ begin
     update public.preventivi_link
     set spento_il = now(), spento_perche = 'modifica'
     where ordine_id = new.id and spento_il is null and accettato_il is null;
+    update public.preventivi_link
+    set cambiato_dopo = true
+    where ordine_id = new.id and accettato_il is not null and not cambiato_dopo;
   end if;
   return new;
 end;
@@ -102,7 +107,7 @@ begin
      or jsonb_typeof(p_copia -> 'quoteData') is distinct from 'object'
      or jsonb_typeof(p_copia -> 'quoteData' -> 'items') is distinct from 'array'
      or jsonb_typeof(p_copia -> 'quoteData' -> 'totalePreventivo') is distinct from 'number'
-     or length(p_copia::text) > 1000000 then
+     or length(p_copia::text) > 6000000 then
     raise exception 'copia non valida';
   end if;
 

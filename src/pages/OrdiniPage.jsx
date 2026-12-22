@@ -84,6 +84,19 @@ export default function OrdiniPage() {
     setOrdineDelLink(o);
   };
 
+  // Anche dopo il si' del cliente la pagina resta apribile: si puo' chiudere
+  // da qui, e chi ha accettato e quando resta scritto.
+  const handleSpegniLink = async (ordineId) => {
+    if (!window.confirm('Spegnere il link? Il cliente non potrà più aprire il preventivo da lì. La sua conferma resta scritta qui.')) return;
+    const { error } = await supabase.rpc('link_preventivo_spegni', { p_ordine_id: ordineId });
+    if (error) {
+      toast.error('Non sono riuscito a spegnere il link. Riprova.');
+      return;
+    }
+    await fetchLinks();
+    toast.success('Link spento.');
+  };
+
   // Il cliente puo' accettare mentre questa pagina e' aperta in un'altra
   // scheda: tornandoci sopra si rilegge, senza dover ricaricare.
   useEffect(() => {
@@ -366,7 +379,8 @@ export default function OrdiniPage() {
                       {comeLink === 'accettato' && (
                         <p className="text-sm text-green-700 font-semibold mt-1 break-words">
                           Accettato da {link.accettato_nome} il {new Date(link.accettato_il).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                          {Math.abs(Number(link.totale) - Number(o.totale || 0)) > 0.01 && <span className="text-amber-700"> · ha accettato € {Number(link.totale).toFixed(2)}, poi il preventivo è cambiato</span>}
+                          {link.cambiato_dopo && <span className="text-amber-700"> · ha accettato € {Number(link.totale).toFixed(2)}, poi il preventivo è stato modificato</span>}
+                          {!link.spento_il && <button type="button" onClick={() => handleSpegniLink(o.id)} className="ml-2 font-normal text-gray-500 underline hover:text-red-600">Spegni il link</button>}
                         </p>
                       )}
                       {puoLink && comeLink === 'attivo' && <p className="text-sm text-gray-500 mt-1">Link attivo fino al {new Date(link.scade_il).toLocaleDateString('it-IT')}</p>}

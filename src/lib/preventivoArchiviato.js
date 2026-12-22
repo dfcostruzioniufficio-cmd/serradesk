@@ -61,7 +61,12 @@ export function copiaPerIlLink(quoteData, userSettings, userEmail) {
   const s = userSettings || {};
   const email = String(userEmail || '');
   return {
-    quoteData: senzaDatiInterni(quoteData),
+    // La foto sta due volte in ogni articolo, e il foglio legge la prima: la
+    // seconda raddoppierebbe solo il peso della pagina.
+    quoteData: senzaDatiInterni({
+      ...quoteData,
+      items: quoteData.items.map(i => (i.customImage && i.rawInput ? { ...i, rawInput: { ...i.rawInput, customImage: undefined } } : i)),
+    }),
     azienda: {
       company_name: s.company_name, vat_number: s.vat_number, address: s.address, legal_address: s.legal_address,
       referente: s.referente, phone: s.phone, email: s.email, website: s.website,
